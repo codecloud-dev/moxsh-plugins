@@ -11,3 +11,7 @@ Thumbs.db
 # 本地临时草稿
 *.tmp
 *.bak
+
+# 插件签名私钥与本地密钥目录（公钥可入库，私钥绝不入库）
+keys/mox-plugin-priv.pem
+*.pem.key

@@ -48,7 +48,10 @@
 
 ### 新增 / 修复 / 变更
 
-- _（暂无待发布条目）_
+- **信任链落地**：`catalog.schema.json` 新增条件校验——`packageStatus=available/yanked` 的条目必须带 `integrity`（checksum+签名）与 `signingKeyId`，planned 占位仍可缺省（避免「签名清单只是摆设」，又不破坏现有占位条目）。
+- 新增零依赖签名工具 `scripts/signing.mjs`（Node 内置 ed25519）：`keygen` / `sign` / `verify` / `check-catalog`，私钥写入 `keys/` 并加入 .gitignore 绝不入库，公钥内置进 App 作信任根。
+- `catalog.schema.json` 新增 `channel`（stable/beta/nightly）与 `downloadCount` 字段，配合既有 minVersion/revokedVersions 支撑自动更新与回滚拦截。
+- 说明：包内 `entry-schema.json` 的 integrity 保持 advisory（包由作者生成、不能自证可信），强制校验放在可信的 catalog 侧——这是正确的信任链分层，不盲目把 integrity 塞进包内 required。
 
 ## 历史版本
 

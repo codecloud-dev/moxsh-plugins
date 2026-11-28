@@ -123,6 +123,17 @@
           ],
           "description": "包体就绪状态；planned 表示仅占位、App 安装会提示「包源未配置」"
         },
+        "channel": {
+          "type": "string",
+          "enum": ["stable", "beta", "nightly"],
+          "default": "stable",
+          "description": "发布通道：App 按用户订阅的通道筛选版本；缺省 stable。配合 minVersion/revokedVersions 实现自动更新与回滚拦截。"
+        },
+        "downloadCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "下载计数（可选，用于市场排序展示）"
+        },
         "signingKeyId": {
           "type": "string",
           "description": "签名所用密钥 id，对应 integrity.signature.keyId；密钥轮换时用于定位公钥"
@@ -132,7 +143,26 @@
           "description": "完整性与签名信息，字段结构对齐 moxsh-suite/spec/plugin-manifest.schema.json"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "comment": "信任链落地：包体一旦可用(available/yanked)，必须带 integrity(checksum+签名)；planned 占位可缺省。避免『签名清单只是摆设』。",
+          "if": { "properties": { "packageStatus": { "enum": ["available", "yanked"] } }, "required": ["packageStatus"] },
+          "then": {
+            "required": ["integrity", "signingKeyId"],
+            "properties": {
+              "integrity": {
+                "type": "object",
+                "required": ["checksum", "signature"],
+                "properties": {
+                  "checksum": { "type": "object", "required": ["algo", "value"] },
+                  "signature": { "type": "object", "required": ["algo", "value", "keyId"] }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "integrity": {
       "type": "object",
