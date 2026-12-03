@@ -1,0 +1,14 @@
+import { isSafeEntryPath } from './safe-path.mjs';
+let fail = 0;
+const ok = (name, cond) => { if (cond) console.log('  ✓ ' + name); else { fail++; console.log('  ✗ ' + name); } };
+ok('合法相对路径', isSafeEntryPath('plugins/hello-mox'));
+ok('合法单层', isSafeEntryPath('hello-mox'));
+ok('拒绝 .. 穿越', !isSafeEntryPath('../../etc/passwd'));
+ok('拒绝内嵌 ..', !isSafeEntryPath('plugins/../../x'));
+ok('拒绝绝对路径', !isSafeEntryPath('/etc/passwd'));
+ok('拒绝反斜杠', !isSafeEntryPath('plugins\\..\\x'));
+ok('拒绝空段', !isSafeEntryPath('plugins//x'));
+ok('拒绝空串', !isSafeEntryPath(''));
+ok('拒绝非字符串', !isSafeEntryPath(null));
+console.log(fail ? `\n${fail} 项失败 ❌` : '\n全部通过 ✅');
+process.exit(fail ? 1 : 0);

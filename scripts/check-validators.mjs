@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = [
   'scripts/check-schemas.mjs',
+  'scripts/safe-path.mjs',
   'catalog.json',
   'plugins.json',
   'schema/catalog.schema.json',

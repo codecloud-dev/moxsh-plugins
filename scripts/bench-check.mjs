@@ -18,7 +18,7 @@ const writeJson = (rel, obj) => {
   writeFileSync(dest, JSON.stringify(obj, null, 2) + '\n');
 };
 try {
-  for (const rel of ['scripts/check-schemas.mjs', 'schema/catalog.schema.json', 'schema/entry-schema.json']) {
+  for (const rel of ['scripts/check-schemas.mjs', 'scripts/safe-path.mjs', 'schema/catalog.schema.json', 'schema/entry-schema.json']) {
     const dest = join(dir, rel);
     mkdirSync(dirname(dest), { recursive: true });
     cpSync(join(root, rel), dest);

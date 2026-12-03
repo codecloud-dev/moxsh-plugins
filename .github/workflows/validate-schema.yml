@@ -20,6 +20,8 @@ jobs:
           node-version: '20'
       - name: Schema 规则自测 + 索引一致性 + 禁止回滚策略三方一致性
         run: node scripts/check-schemas.mjs
+      - name: 安全路径判定（防 .. 穿越 / 绝对路径）
+        run: node scripts/check-safe-path.test.mjs
       # 安全硬需求：三条断言（回滚到 revoked 被拒 / 低于 minVersion 被拒 / 升级通过）
       # 及 semver、版本单调、隔离判定边界，绑定真实 catalog.json 真跑。
       - name: 禁止回滚策略（版本比较 / revoked 拦截 / 单调 / 升级）断言

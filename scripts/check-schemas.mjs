@@ -13,6 +13,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { isSafeEntryPath } from './safe-path.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -92,6 +93,7 @@ for (const e of catalog.entries ?? []) {
   const tag = e.id ?? '(无 id)';
   ok(['id','name','version','type'].every(k => typeof e[k] === 'string' && e[k].length > 0), `${tag} 缺必填字段`);
   ok(idRe.test(e.id ?? ''), `${tag} 的 id 不合法`);
+  ok(isSafeEntryPath(e.path), `${tag} 的 path(${e.path}) 不是安全相对路径（防穿越）`);
   ok(isSemver(e.version), `${tag} 的 version(${e.version}) 不是合法 semver`);
   ok(['planned','available','yanked'].includes(e.packageStatus), `${tag} 缺合法 packageStatus`);
   // ⑤ 每条 entry 必须带合法 minVersion + revokedVersions
