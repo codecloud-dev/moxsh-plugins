@@ -9,7 +9,7 @@
   <a href="https://github.com/codecloud-dev/moxsh-plugins"><img src="https://img.shields.io/badge/MoX_Series-%E6%8F%92%E4%BB%B6%E5%95%86%E5%BA%97-8a7bff?style=for-the-badge&logo=github&logoColor=white" alt="MoX Series: 插件商店"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/JSON-Schema_%E6%A0%A1%E9%AA%8C-14181A?style=for-the-badge&logo=json&logoColor=000000" alt="JSON: Schema 校验"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/registry-%E5%AE%98%E6%96%B9_%2F_%E7%A4%BE%E5%8C%BA-14181A?style=for-the-badge&logo=npm&logoColor=CB3837" alt="registry: 官方 / 社区"></a>
-  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.0.5-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.0.5"></a>
+  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.1.0-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.1.0"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/docs-%E4%B8%AD_%2F_EN-14181A?style=for-the-badge&logo=gitbook&logoColor=2088FF" alt="docs: 中 / EN"></a>
 </p>
 
@@ -24,7 +24,7 @@
 
 <p align="center"><a href="README.md">中文</a> · <b>English</b></p>
 
-> **Repo version: 1.0.5** · The index and catalog repo for official and community plugins. The moxsh App reads its catalog from here and installs `.mox` packages by `id`.
+> **Repo version: 1.1.0** · The index and catalog repo for official and community plugins. The moxsh App reads its catalog from here and installs `.mox` packages by `id`.
 
 moxsh · a Linux terminal on your phone that feels as smooth as iOS.
 
@@ -192,7 +192,7 @@ ajv compile -s schema/catalog.schema.json && ajv validate -s schema/catalog.sche
 | Integrity / signature fields aligned to suite spec | ✅ **new in 1.0.1** | `integrity.checksum`, `integrity.signature`, `signingKeyId` isomorphic to `moxsh-suite/spec/plugin-manifest.schema.json` |
 | Schema contract self-test + CI | ✅ **new in 1.0.1** | `scripts/check-schemas.mjs` + `validate-schema.yml`, with negative-case coverage |
 | Detailed author guide + field reference | ✅ **new in 1.0.0** | this README |
-| `.mox` packaging in CI | ⏳ planned | no `pkg/` dir, no build/sign/upload workflow; `sizeBytes` still `0` placeholder with `packageStatus=planned` |
+| `.mox` packaging in CI | ✅ **new in 1.1.0** | `scripts/build-pkg.mjs` produces real tar packages in `pkg/`; `build-pkg.yml` verifies structure/signature and uploads an artifact; catalog entries stay `planned` until the signing trust chain lands |
 | Terminal-side `integrity` signature consumption | ⏳ not migrated | App still uses shared-key HMAC-SHA256, not yet migrated to asymmetric signing / `keyId` rotation |
 | Paid / subscription / system-builtin samples | ⏳ planned | spec already supports (`pricing` / `visibility`), samples pending |
 
@@ -200,7 +200,9 @@ ajv compile -s schema/catalog.schema.json && ajv validate -s schema/catalog.sche
 
 ## 🔹 Current status
 
-The `.mox` packaging flow is not yet wired into CI, so `sizeBytes` in `catalog.json` is a `0` placeholder; when the package isn't ready, tapping install shows "package source not configured" — expected behavior.
+`.mox` packaging is wired into CI: `build-pkg.yml` runs `scripts/build-pkg.mjs` to build `pkg/<id>-<version>.mox` for each catalog entry (uncompressed tar with `manifest.json`, `signature` and `payload/`), verifies it with `scripts/check-pkg.mjs`, then uploads a workflow artifact. Reproduce locally with `node scripts/build-pkg.mjs && node scripts/check-pkg.mjs`.
+
+Catalog entries remain `packageStatus: "planned"` with `sizeBytes: 0`: the CI can build and verify packages, but the catalog-side ed25519 signing trust chain and release flow are not in place, so a successful build is not the same as an installable release. Tapping install still shows "package source not configured" — expected behavior.
 
 ---
 

@@ -112,7 +112,10 @@
           "type": "string"
         },
         "path": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+          "not": { "pattern": "(^|/)\\.{1,2}(/|$)" },
+          "description": "仓库内安全相对路径：pattern 拒绝绝对路径、空段与反斜杠，not 拒绝 . 与 .. 段；与 scripts/safe-path.mjs 同构，防目录穿越"
         },
         "packageStatus": {
           "type": "string",

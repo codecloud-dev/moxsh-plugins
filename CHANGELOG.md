@@ -4,6 +4,30 @@
 
 本文件记录**显著的**用户可见变更。琐碎的排版、内部重构、CI 微调不单独列条目；完整逐笔记录请看 [提交历史](../../commits/main) 与 [Releases](../../releases)。
 
+## [1.1.0] - 2026-12-05
+
+### 新增
+
+- **`.mox` 打包接入 CI**：`scripts/build-pkg.mjs` 按 `catalog.json` 逐条构建未压缩 tar 包（含 `manifest.json` / `signature` / `payload/`）到 `pkg/`，`scripts/check-pkg.mjs` 校验 tar 结构、包内路径、manifest 契约与 HMAC 签名；`.github/workflows/build-pkg.yml` 在 push / PR 真构建、真校验并上传 artifact。产物目录加入 `.gitignore`，不入库。
+- **Schema 覆盖面扩展**：`catalog.schema.json` 的 `entry.path` 写入与 `safe-path.mjs` 同构的 `pattern` + `not` 双约束；`check-schemas.mjs` 新增断言校验双判定一致性，以及两份 schema 的 `type` / `id` / `revokedVersions` / `packageStatus` 对齐。
+
+### 修复 / 核验
+
+- 核验 1.0.6 的路径穿越修复：9 条 `safe-path` 断言真跑全过；新增 2 条负向回归（catalog 改成穿越路径、schema 的 `path.not` 被删），校验器按预期拒绝。
+- 核验 1.0.5 的索引漂移守门：`repoVersion` / `updated` 双索引一致性真跑通过。
+- 目录版本 1.0.6 → 1.1.0，`catalog.json` / `plugins.json` 的 `repoVersion` 与 `updated` 同步为 `2026-12-05`，README 中英徽章与版本说明对齐。
+- `dependabot.yml` 核验：v2 / github-actions monthly 已在位；本仓无 `package.json`，不添加无意义的 npm ecosystem。
+- 更正 1.0.4 段里负向用例数目描述（实际 15 条，非 12 条）。
+
+### 验证
+
+- `node scripts/check-schemas.mjs` EXIT=0：**107 通过 / 0 失败**。
+- `node scripts/check-safe-path.test.mjs` EXIT=0：9 条断言全过。
+- `node scripts/check-plugin-policy.mjs` EXIT=0：**36 通过 / 0 失败**。
+- `node scripts/check-validators.mjs` EXIT=0：**17 负向用例全部按预期拒绝**。
+- `node scripts/build-pkg.mjs` EXIT=0：真产出 2 个 `.mox`（`hello-mox-1.0.1.mox` 4608 B、`glass-terminal-theme-1.0.1.mox` 5120 B）。
+- `node scripts/check-pkg.mjs` EXIT=0：**22 通过 / 0 失败**。
+
 ## [1.0.6] - 2026-12-03
 
 ### 修复
@@ -29,14 +53,14 @@
 
 ### 新增
 
-- `scripts/check-validators.mjs`：零依赖负向回归，真注入 12 类篡改（冒名 id / 版本漂移 / 类型漂移 / 文件缺失 / 自我撤销 / 重复 id / 弱 semver / schema 退化等），断言校验器必须拒绝，避免「校验器自己没被校验」。
+- `scripts/check-validators.mjs`：零依赖负向回归，真注入 15 类篡改（冒名 id / 版本漂移 / 类型漂移 / 文件缺失 / 自我撤销 / 重复 id / 弱 semver / schema 退化等），断言校验器必须拒绝，避免「校验器自己没被校验」。
 - `scripts/bench-check.mjs`：生成 N 条自洽合成 catalog，在临时目录真跑校验器三轮取中位数；基准不设性能阈值，只输出真实机器数字。本机 N=200 实测：中位 **31.2 ms**、约 **6413 entries/s**（随负载波动）。
 
 ### 验证
 
 - `node scripts/check-schemas.mjs` EXIT=0：**87 通过 / 0 失败**。
 - `node scripts/check-plugin-policy.mjs` EXIT=0：**36 通过 / 0 失败**。
-- `node scripts/check-validators.mjs` EXIT=0：**12 负向用例全部按预期拒绝**。
+- `node scripts/check-validators.mjs` EXIT=0：**15 负向用例全部按预期拒绝**。
 - `node scripts/bench-check.mjs 200` EXIT=0：`validatorExit=0`，中位 31.2 ms / 6413 entries/s。
 
 ## [1.0.2] - 2026-11-14

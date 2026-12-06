@@ -146,6 +146,16 @@ const CASES = [
     },
     expect: 1,
   },
+  {
+    name: 'catalog entry.path 被改成穿越路径',
+    mutate(d) { patch(d, 'catalog.json', o => { primary(o).path = '../../etc/passwd'; }); },
+    expect: 1,
+  },
+  {
+    name: 'schema 的 path.not 被删除（穿越约束退化）',
+    mutate(d) { patch(d, 'schema/catalog.schema.json', o => { delete o.$defs.entry.properties.path.not; }); },
+    expect: 1,
+  },
 ];
 
 console.log('=== 校验器负向回归（真实注入篡改，断言必须拒绝） ===');

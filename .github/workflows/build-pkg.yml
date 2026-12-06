@@ -1,0 +1,30 @@
+name: 构建 .mox 插件包
+
+on:
+  push:
+    paths: ['catalog.json', 'plugins.json', 'plugins/**', 'schema/**', 'scripts/**', '.github/workflows/build-pkg.yml']
+  pull_request:
+    paths: ['catalog.json', 'plugins.json', 'plugins/**', 'schema/**', 'scripts/**', '.github/workflows/build-pkg.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 按 catalog 构建 .mox 到 pkg/
+        run: node scripts/build-pkg.mjs
+      - name: 校验包结构、清单契约与签名
+        run: node scripts/check-pkg.mjs
+      - name: 上传 .mox 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: mox-packages
+          path: pkg/*.mox
+          if-no-files-found: error

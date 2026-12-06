@@ -9,7 +9,7 @@
   <a href="https://github.com/codecloud-dev/moxsh-plugins"><img src="https://img.shields.io/badge/MoX_Series-%E6%8F%92%E4%BB%B6%E5%95%86%E5%BA%97-8a7bff?style=for-the-badge&logo=github&logoColor=white" alt="MoX Series: 插件商店"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/JSON-Schema_%E6%A0%A1%E9%AA%8C-14181A?style=for-the-badge&logo=json&logoColor=000000" alt="JSON: Schema 校验"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/registry-%E5%AE%98%E6%96%B9_%2F_%E7%A4%BE%E5%8C%BA-14181A?style=for-the-badge&logo=npm&logoColor=CB3837" alt="registry: 官方 / 社区"></a>
-  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.0.5-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.0.5"></a>
+  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.1.0-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.1.0"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/docs-%E4%B8%AD_%2F_EN-14181A?style=for-the-badge&logo=gitbook&logoColor=2088FF" alt="docs: 中 / EN"></a>
 </p>
 
@@ -25,7 +25,7 @@
 
 <p align="center"><a href="README.md">中文</a> · <a href="README.en.md">English</a></p>
 
-> **仓库版本：1.0.5** · 官方与社区插件的索引与清单仓库。moxsh App 的插件商店从这里读取目录，按 id 下载 `.mox` 包安装。
+> **仓库版本：1.1.0** · 官方与社区插件的索引与清单仓库。moxsh App 的插件商店从这里读取目录，按 id 下载 `.mox` 包安装。
 
 moxsh · 让手机上的 Linux 像 iOS 一样顺滑。
 
@@ -194,7 +194,7 @@ ajv compile -s schema/catalog.schema.json && ajv validate -s schema/catalog.sche
 | `.mox` manifest 必填约束 | ✅ **1.0.1 新增** | `schema/entry-schema.json` 强制 `id/name/version/type`，与 `terminal-core/src/moxpkg.rs` 同源 |
 | Schema 契约自测 + CI | ✅ **1.0.1 新增** | `scripts/check-schemas.mjs` + `validate-schema.yml`，含负向用例验证 |
 | 详细作者指南 + 字段参考 | ✅ **1.0.0 新增** | 本 README |
-| `.mox` 打包接入 CI | ⏳ **未打通** | 无 `pkg/` 目录、无构建/上传 workflow；`sizeBytes` 为 `0` 占位且 `packageStatus=planned` |
+| `.mox` 打包接入 CI | ✅ **1.1.0 新增** | `scripts/build-pkg.mjs` 真构建 tar 包到 `pkg/`，`build-pkg.yml` 校验格式与签名后上传 artifact；目录仍标 `planned` 是因签名信任链尚未落地 |
 | 终端侧消费 `integrity` 签名 | ⏳ **未迁移** | App 目前仍用共享密钥 HMAC-SHA256，未迁移到 spec 的非对称签名 / `keyId` 轮换 |
 | 付费 / 订阅 / 系统内置示例 | ⏳ 规划中 | 规范已支持（`pricing` / `visibility`），待补示例 |
 
@@ -202,8 +202,9 @@ ajv compile -s schema/catalog.schema.json && ajv validate -s schema/catalog.sche
 
 ## 🔹 当前状态
 
-.mox 打包流程**尚未接入 CI**：仓库没有 `pkg/` 目录，也没有构建、签名、上传 Release 的 workflow。
-因此 `catalog.json` 里两条 entry 的 `sizeBytes` 仍为 `0`，并显式标注 `packageStatus: "planned"` —— 这不是数据错误，是如实说明「包体不存在」，不允许填一个看起来像真的体积数字。App 点安装会提示「包源未配置」，属预期表现。
+`.mox` 打包已接入 CI：`build-pkg.yml` 调用 `scripts/build-pkg.mjs`，按 `catalog.json` 的 entry 逐条生成 `pkg/<id>-<version>.mox`（未压缩 tar，含 `manifest.json` / `signature` / `payload/`），再以 `scripts/check-pkg.mjs` 校验包内结构与签名，最后上传为 workflow artifact。本地可复现：`node scripts/build-pkg.mjs && node scripts/check-pkg.mjs`。
+
+`catalog.json` 里两条 entry 仍标 `packageStatus: "planned"`、`sizeBytes: 0`：CI 能产出并校验包体，但目录侧的 ed25519 签名信任链与发布流程尚未接入，不能把「构建成功」写成「已可安装」。App 点安装仍提示「包源未配置」，属预期表现。
 
 Schema 侧已把 `integrity`（`checksum` + `signature`）与 `signingKeyId` 补齐并对齐 `moxsh-suite` 的非对称签名规格，但**这只是契约先行**：终端侧 `StoreRepository` 仍在使用共享密钥 HMAC-SHA256，尚未迁移到 `ed25519` / `keyId` 轮换，也没有校验 `timestamp` 过期/撤销。这是已知差距，不是设计选择；详见 `moxsh-terminal/SECURITY.md`。
 

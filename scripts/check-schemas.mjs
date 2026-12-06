@@ -70,6 +70,27 @@ if (semverRe) {
     ok(!semverRe.test(bad), `semver 正则不应接受非法版本 ${bad}`);
   }
 }
+// 1.1.0：path 的安全约束必须同时存在于 schema 与脚本，且两者判定一致。
+const pathPattern = catProps.path?.pattern;
+const pathNotPattern = catProps.path?.not?.pattern;
+ok(!!pathPattern && !!pathNotPattern, 'catalog.schema.json 的 entry.path 缺 pattern/not（穿越约束只在脚本里）');
+if (pathPattern && pathNotPattern) {
+  const pathRe = new RegExp(pathPattern);
+  const pathNotRe = new RegExp(pathNotPattern);
+  for (const p of ['plugins/hello-mox', 'hello-mox', '../../etc/passwd', '/etc/passwd',
+                   'plugins//x', 'plugins\\..\\x', '..', '.', 'plugins/./x']) {
+    const schemaOk = pathRe.test(p) && !pathNotRe.test(p);
+    ok(schemaOk === isSafeEntryPath(p), `path 的 schema 判定与 safe-path 不一致：${p}`);
+  }
+}
+ok(JSON.stringify(catProps.type?.enum ?? []) === JSON.stringify(entrySchema.properties?.type?.enum ?? []),
+   '两份 schema 的 type 枚举不一致');
+ok(catProps.revokedVersions?.uniqueItems === true && entrySchema.properties?.revokedVersions?.uniqueItems === true,
+   '两份 schema 的 revokedVersions.uniqueItems 不一致');
+ok(catProps.id?.pattern === entrySchema.properties?.id?.pattern,
+   '两份 schema 的 id pattern 不一致（包内清单冒名风险）');
+ok(JSON.stringify(catProps.packageStatus?.enum ?? []) === JSON.stringify(['planned', 'available', 'yanked']),
+   'catalog.schema.json 的 packageStatus 枚举不完整');
 
 const signatureAlgos = ['ed25519','rsa-pss','ecdsa'];
 for (const [label, def] of [['catalog', catalogSchema.$defs?.integrity], ['entry', entrySchema.$defs?.integrity]]) {
