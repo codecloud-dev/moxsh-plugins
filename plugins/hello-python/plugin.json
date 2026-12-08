@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hello-python",
+  "name": "Hello Python",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "hello_python",
+      "title": "Hello (Python)",
+      "schema": {
+        "type": "object",
+        "properties": { "who": { "type": "string", "description": "要问候的名字" } }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "MFP v1 外部插件示例：纯 Python 实现，通过 stdio NDJSON 完成 initialize / ping / shutdown。",
+  "tags": ["demo", "example", "python"]
+}

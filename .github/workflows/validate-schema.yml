@@ -26,3 +26,9 @@ jobs:
       # 及 semver、版本单调、隔离判定边界，绑定真实 catalog.json 真跑。
       - name: 禁止回滚策略（版本比较 / revoked 拦截 / 单调 / 升级）断言
         run: node scripts/check-plugin-policy.mjs
+      - name: 校验器负向回归（真实注入篡改，断言必须拒绝）
+        run: node scripts/check-validators.mjs
+      - name: MFP v1 多语言外部插件进程实测（Python / Shell / Node）
+        run: node scripts/check-examples.mjs
+      - name: 脚手架自测（生成 / 清单校验 / 真实运行 / 拒绝保留前缀）
+        run: node scripts/check-scaffold.mjs

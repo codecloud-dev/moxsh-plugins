@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hash-util",
+  "name": "哈希计算",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "hash_text",
+      "title": "哈希计算",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "待计算文本"
+          },
+          "algo": {
+            "type": "string",
+            "description": "sha256 / sha1 / md5，默认 sha256"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "计算文本的 SHA-256 / SHA-1 / MD5 摘要，导出可校验的十六进制。",
+  "tags": [
+    "utility",
+    "crypto",
+    "python"
+  ]
+}

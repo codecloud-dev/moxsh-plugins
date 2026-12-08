@@ -9,7 +9,7 @@
   <a href="https://github.com/codecloud-dev/moxsh-plugins"><img src="https://img.shields.io/badge/MoX_Series-%E6%8F%92%E4%BB%B6%E5%95%86%E5%BA%97-8a7bff?style=for-the-badge&logo=github&logoColor=white" alt="MoX Series: 插件商店"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/JSON-Schema_%E6%A0%A1%E9%AA%8C-14181A?style=for-the-badge&logo=json&logoColor=000000" alt="JSON: Schema 校验"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/registry-%E5%AE%98%E6%96%B9_%2F_%E7%A4%BE%E5%8C%BA-14181A?style=for-the-badge&logo=npm&logoColor=CB3837" alt="registry: 官方 / 社区"></a>
-  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.1.0-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.1.0"></a>
+  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.1.1-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.1.0"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/docs-%E4%B8%AD_%2F_EN-14181A?style=for-the-badge&logo=gitbook&logoColor=2088FF" alt="docs: 中 / EN"></a>
 </p>
 
@@ -25,7 +25,7 @@
 
 <p align="center"><a href="README.md">中文</a> · <a href="README.en.md">English</a></p>
 
-> **仓库版本：1.1.0** · 官方与社区插件的索引与清单仓库。moxsh App 的插件商店从这里读取目录，按 id 下载 `.mox` 包安装。
+> **仓库版本：1.1.1** · 官方与社区插件的索引与清单仓库。moxsh App 的插件商店从这里读取目录，按 id 下载 `.mox` 包安装。
 
 moxsh · 让手机上的 Linux 像 iOS 一样顺滑。
 
@@ -56,6 +56,7 @@ moxsh · 让手机上的 Linux 像 iOS 一样顺滑。
 <summary>📑 目录 · Contents</summary>
 
 - [🗂️ 仓库结构](#仓库结构)
+- [✍️ 写一个插件（任意语言，5 分钟）](docs/WRITE_A_PLUGIN.md)
 - [🔧 App 如何消费本仓库](#app-如何消费本仓库)
 - [🔹 catalog.json 字段](#catalogjson-字段)
 - [📋 完整清单 `plugin.json`（作者必读）](#完整清单-pluginjson作者必读)
@@ -84,6 +85,22 @@ moxsh-plugins/
 │       └── plugin.json             # 单个插件的完整清单（theme 类型）
 └── README.md
 ```
+
+> **MFP v1 外部插件（schemaVersion 2.0）已上线**：插件不再只能编译进 APK。
+> Python / Shell / Node / Go 等任何能读写 stdin/stdout 的进程都能当插件，宿主通过
+> stdio NDJSON 调用 `initialize` / `ping` / `tool/call` / `shutdown`。
+> 已提供 [`hello-python`](plugins/hello-python)、[`hello-shell`](plugins/hello-shell)、
+> [`hello-node`](plugins/hello-node) 三个最小示例，以及 12 个自研实用插件：
+> [`json-fmt`](plugins/json-fmt)、[`text-stats`](plugins/text-stats)、
+> [`hash-util`](plugins/hash-util)、[`base64-util`](plugins/base64-util)、
+> [`uuid-gen`](plugins/uuid-gen)、[`url-parse`](plugins/url-parse)（Python）；
+> [`regex-tester`](plugins/regex-tester)、[`case-convert`](plugins/case-convert)、
+> [`json-diff`](plugins/json-diff)（Node）；
+> [`env-lookup`](plugins/env-lookup)、[`epoch-convert`](plugins/epoch-convert)、
+> [`string-util`](plugins/string-util)（POSIX sh）。
+> [`market.official`](plugins/market.official) 是不可替换信任锚。
+> 编写指南见 [`docs/WRITE_A_PLUGIN.md`](docs/WRITE_A_PLUGIN.md)，
+> 协议见 [`docs/plugin-fabric-protocol.md`](docs/plugin-fabric-protocol.md)。
 
 ---
 

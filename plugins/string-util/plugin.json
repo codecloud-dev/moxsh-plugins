@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "string-util",
+  "name": "字符串长度",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "sh",
+  "entry": "main.sh",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "string_len",
+      "title": "字符串长度",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "输入字符串"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "返回输入字符串的字符长度（POSIX 参数展开实现）。",
+  "tags": [
+    "utility",
+    "shell",
+    "text"
+  ]
+}

@@ -13,6 +13,12 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// 沙箱需要 catalog 引用的每一份 plugin.json 都就位，否则控制组会因「缺包内清单」
+// 假红。这里直接从 catalog.json 的 entry.path 推导清单路径，新增插件无需再手改白名单。
+const _catalog = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'catalog.json'), 'utf8'));
+const _manifests = (_catalog.entries ?? [])
+  .map((e) => `${e.path}/plugin.json`)
+  .filter((p, i, a) => a.indexOf(p) === i);
 const FILES = [
   'scripts/check-schemas.mjs',
   'scripts/safe-path.mjs',
@@ -20,8 +26,7 @@ const FILES = [
   'plugins.json',
   'schema/catalog.schema.json',
   'schema/entry-schema.json',
-  'plugins/hello-mox/plugin.json',
-  'plugins/glass-terminal-theme/plugin.json',
+  ..._manifests,
 ];
 
 function sandbox() {
@@ -41,6 +46,8 @@ const patch = (dir, rel, fn) => {
 };
 // catalog.json 用 entries[]、plugins.json 用 plugins[]、plugin.json 本身就是单条 entry。
 const primary = (o) => (o.entries ? o.entries[0] : (o.plugins ? o.plugins[0] : o));
+const byId = (o, id) => (o.entries ?? o.plugins ?? [o]).find((e) => e?.id === id);
+const V2_TRIO = ['catalog.json', 'plugins.json', 'plugins/hello-python/plugin.json'];
 function runValidator(dir) {
   const r = spawnSync(process.execPath, [join(dir, 'scripts/check-schemas.mjs')], { encoding: 'utf8' });
   const out = (r.stdout || '') + (r.stderr || '');
@@ -154,6 +161,61 @@ const CASES = [
   {
     name: 'schema 的 path.not 被删除（穿越约束退化）',
     mutate(d) { patch(d, 'schema/catalog.schema.json', o => { delete o.$defs.entry.properties.path.not; }); },
+    expect: 1,
+  },
+  // ---- MFP v2 / 保留前缀 / 官方市场不可替换 ----
+  {
+    name: '第三方条目冒用 market. 保留前缀',
+    mutate(d) {
+      for (const rel of ['catalog.json', 'plugins.json', 'plugins/hello-python/plugin.json']) {
+        patch(d, rel, o => { byId(o, 'hello-python').id = 'market.evil'; });
+      }
+    },
+    expect: 1,
+  },
+  {
+    name: '官方市场 replaceable 被改成 true',
+    mutate(d) {
+      for (const rel of ['catalog.json', 'plugins.json', 'plugins/market.official/plugin.json']) {
+        patch(d, rel, o => { byId(o, 'market.official').replaceable = true; });
+      }
+    },
+    expect: 1,
+  },
+  {
+    name: '第三方声明替换官方市场（contributes[].replace）',
+    mutate(d) {
+      for (const rel of V2_TRIO) {
+        patch(d, rel, o => { byId(o, 'hello-python').contributes[0].replace = 'market.official'; });
+      }
+    },
+    expect: 1,
+  },
+  {
+    name: 'v2 插槽类型被写成非法值（幽灵插槽）',
+    mutate(d) {
+      for (const rel of V2_TRIO) {
+        patch(d, rel, o => { byId(o, 'hello-python').contributes[0].type = 'bogus-slot'; });
+      }
+    },
+    expect: 1,
+  },
+  {
+    name: 'v2 清单缺 runtime/entry（三方同时漏写）',
+    mutate(d) {
+      for (const rel of V2_TRIO) {
+        patch(d, rel, o => { const e = byId(o, 'hello-python'); delete e.runtime; delete e.entry; });
+      }
+    },
+    expect: 1,
+  },
+  {
+    name: 'schema 的 $defs.contrib enum 被删（插槽类型失去校验）',
+    mutate(d) {
+      for (const rel of ['schema/catalog.schema.json', 'schema/entry-schema.json']) {
+        patch(d, rel, o => { delete o.$defs.contrib.properties.type.enum; });
+      }
+    },
     expect: 1,
   },
 ];

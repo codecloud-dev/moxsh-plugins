@@ -6,10 +6,16 @@
   "type": "object",
   "required": ["id", "name", "version", "type"],
   "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": ["1.0", "2.0"],
+      "default": "1.0",
+      "description": "清单契约版本。1.0 = 仅编译进 APK 的 .mox 清单（旧路径，行为不变）；2.0 = MFP v1 外部插件清单，新增 runtime/entry/contributes/replaceable/minPluginApi。省略按 1.0 处理，保持 v1 向后兼容。"
+    },
     "id": {
       "type": "string",
       "pattern": "^(?!\\.)[A-Za-z0-9._-]+$",
-      "description": "插件唯一标识；与 catalog.json 的 entry.id 必须一致"
+      "description": "插件唯一标识；与 catalog.json 的 entry.id 必须一致。market. / kernel. 前缀为官方保留，第三方使用即 ERR_RESERVED_SLOT。"
     },
     "name": { "type": "string", "minLength": 1, "description": "显示名" },
     "version": {
@@ -35,10 +41,76 @@
     "author": { "type": "string" },
     "description": { "type": "string" },
     "permissions": { "type": "array", "items": { "type": "string" } },
-    "integrity": { "$ref": "#/$defs/integrity" }
+    "integrity": { "$ref": "#/$defs/integrity" },
+    "runtime": {
+      "$ref": "#/$defs/runtime",
+      "description": "v2：执行入口的解释器/运行时名（python3、node、sh、bash、go 等）；缺省表示原生可执行文件。"
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+      "description": "v2：相对包根的可执行入口路径；宿主以 runtime entry 启动子进程，通过 stdio 跑 MFP v1。"
+    },
+    "contributes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/contrib" },
+      "description": "v2：能力插槽声明；每项注册都进宿主撤销栈，disable/崩溃时逆序撤销。"
+    },
+    "replaceable": {
+      "type": "boolean",
+      "description": "v2：本插件自身是否允许被后加载插件替换。market.official 等官方市场条目恒为 false。"
+    },
+    "minPluginApi": {
+      "type": "string",
+      "description": "v2：所需 MFP/插件 API 最低版本，如 1.0。"
+    }
   },
   "additionalProperties": true,
   "$defs": {
+    "runtime": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._+-]+$",
+      "description": "运行时名模式：任何能读写 stdin/stdout 的解释器/运行时皆可（python3 / node / sh / go / rust ...），不绑定特定语言。"
+    },
+    "contrib": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "tool",
+            "skill",
+            "command",
+            "ui",
+            "theme",
+            "keybinding",
+            "session-backend",
+            "inference-backend",
+            "renderer",
+            "provider"
+          ],
+          "description": "MFP v1 §3 能力插槽类型；enum 防手写拼写错误产生幽灵插槽。"
+        },
+        "name": { "type": "string", "description": "tool/skill/theme/session-backend 等具名插槽的标识" },
+        "title": { "type": "string", "description": "UI 展示名" },
+        "slot": { "type": "string", "description": "ui 挂载点，如 settings" },
+        "key": { "type": "string", "description": "keybinding 按键，如 Ctrl+K" },
+        "command": { "type": "string", "description": "keybinding/command 关联的命令名" },
+        "schema": { "type": "object", "description": "tool 的 JSON Schema 参数描述" },
+        "replace": {
+          "description": "替换目标：字符串为插槽 id，true 为替换同 name 默认实现；目标为 market./kernel. 保留插槽时拒绝（ERR_RESERVED_SLOT）。",
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "const": true }
+          ]
+        },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
     "semver": {
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",

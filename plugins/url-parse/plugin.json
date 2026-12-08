@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "url-parse",
+  "name": "URL 解析",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "url_parse",
+      "title": "URL 解析",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "待解析 URL"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "拆解 URL 的 scheme / host / port / path / query / fragment。",
+  "tags": [
+    "utility",
+    "network",
+    "python"
+  ]
+}

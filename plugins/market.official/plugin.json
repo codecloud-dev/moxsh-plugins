@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "2.0",
+  "id": "market.official",
+  "name": "官方市场（信任锚）",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "sh",
+  "entry": "main.sh",
+  "contributes": [
+    {
+      "type": "provider",
+      "name": "market.official",
+      "title": "官方插件市场"
+    }
+  ],
+  "replaceable": false,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "官方市场信任锚，内置于内核引导层。占用保留 id 前缀 market.，replaceable 恒为 false，任何覆盖/替换/卸载请求均被拒绝（ERR_RESERVED_SLOT）。",
+  "tags": ["official", "market", "reserved"]
+}

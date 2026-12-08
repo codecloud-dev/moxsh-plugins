@@ -10,7 +10,9 @@
   ],
   "properties": {
     "schemaVersion": {
-      "type": "string"
+      "type": "string",
+      "enum": ["1.0", "2.0"],
+      "description": "索引契约版本：1.0 为仅 .mox 的旧索引；2.0 支持 MFP v1 外部插件字段（entry 条目携带 runtime/entry/contributes/replaceable/minPluginApi）。"
     },
     "repoVersion": {
       "type": "string"
@@ -26,6 +28,49 @@
     }
   },
   "$defs": {
+    "runtime": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._+-]+$",
+      "description": "运行时名模式：python3 / node / sh / go / rust 等任何能读写 stdin/stdout 的进程，语言无关。"
+    },
+    "contrib": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "tool",
+            "skill",
+            "command",
+            "ui",
+            "theme",
+            "keybinding",
+            "session-backend",
+            "inference-backend",
+            "renderer",
+            "provider"
+          ],
+          "description": "MFP v1 §3 能力插槽类型；enum 校验，防拼写错误产生幽灵插槽。"
+        },
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "slot": { "type": "string" },
+        "key": { "type": "string" },
+        "command": { "type": "string" },
+        "schema": { "type": "object" },
+        "replace": {
+          "description": "替换目标：字符串为插槽 id，true 为替换同 name 默认实现；目标为 market./kernel. 保留插槽时拒绝（ERR_RESERVED_SLOT）。",
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "const": true }
+          ]
+        },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
     "semver": {
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
@@ -45,7 +90,7 @@
         "id": {
           "type": "string",
           "pattern": "^(?!\\.)[A-Za-z0-9._-]+$",
-          "description": "插件唯一标识：仅字母数字与 . _ -，不以 . 开头"
+          "description": "插件唯一标识：仅字母数字与 . _ -，不以 . 开头。market. / kernel. 前缀为官方保留，第三方使用即 ERR_RESERVED_SLOT。"
         },
         "name": {
           "type": "string"
@@ -144,6 +189,29 @@
         "integrity": {
           "$ref": "#/$defs/integrity",
           "description": "完整性与签名信息，字段结构对齐 moxsh-suite/spec/plugin-manifest.schema.json"
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime",
+          "description": "v2：外部插件的解释器/运行时名；与包内 plugin.json.runtime 一致。"
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+          "description": "v2：相对包根的可执行入口；与包内 plugin.json.entry 一致。"
+        },
+        "contributes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/contrib" },
+          "description": "v2：能力插槽声明（MFP v1 §3）；与包内 plugin.json.contributes 一致。"
+        },
+        "replaceable": {
+          "type": "boolean",
+          "description": "v2：是否允许被替换；market.official 等官方/保留条目恒为 false。"
+        },
+        "minPluginApi": {
+          "type": "string",
+          "description": "v2：所需 MFP/插件 API 最低版本。"
         }
       },
       "additionalProperties": true,

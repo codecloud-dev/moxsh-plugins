@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "env-lookup",
+  "name": "环境变量查询",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "sh",
+  "entry": "main.sh",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "env_lookup",
+      "title": "环境变量查询",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "变量名"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "按名字读取一个环境变量的值，未设置时给出明确提示。",
+  "tags": [
+    "utility",
+    "shell",
+    "env"
+  ]
+}

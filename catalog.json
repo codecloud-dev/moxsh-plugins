@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.0",
-  "repoVersion": "1.1.0",
-  "updated": "2026-12-05",
+  "schemaVersion": "2.0",
+  "repoVersion": "1.1.1",
+  "updated": "2026-12-08",
   "entries": [
     {
       "id": "hello-mox",
@@ -25,7 +25,8 @@
       ],
       "repository": "codecloud-dev/moxsh-plugins",
       "path": "plugins/hello-mox",
-      "packageStatus": "planned"
+      "packageStatus": "planned",
+      "replaceable": false
     },
     {
       "id": "glass-terminal-theme",
@@ -51,7 +52,709 @@
       ],
       "repository": "codecloud-dev/moxsh-plugins",
       "path": "plugins/glass-terminal-theme",
-      "packageStatus": "planned"
+      "packageStatus": "planned",
+      "replaceable": false
+    },
+    {
+      "id": "market.official",
+      "name": "官方市场（信任锚）",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "官方市场信任锚，内置内核引导层；保留 id 前缀 market.，replaceable=false，禁止覆盖/替换/卸载。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "official",
+        "market",
+        "reserved"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/market.official",
+      "packageStatus": "planned",
+      "runtime": "sh",
+      "entry": "main.sh",
+      "contributes": [
+        {
+          "type": "provider",
+          "name": "market.official",
+          "title": "官方插件市场"
+        }
+      ],
+      "replaceable": false,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "hello-python",
+      "name": "Hello Python",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "MFP v1 外部插件示例：纯 Python 3 进程，stdio NDJSON 实现 initialize / ping / shutdown，注册一个 tool。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "demo",
+        "example",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/hello-python",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "hello_python",
+          "title": "Hello (Python)",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "who": {
+                "type": "string",
+                "description": "要问候的名字"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "hello-shell",
+      "name": "Hello Shell",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "MFP v1 外部插件示例：纯 POSIX sh 实现，零依赖，演示极低编写门槛。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "demo",
+        "example",
+        "shell"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/hello-shell",
+      "packageStatus": "planned",
+      "runtime": "sh",
+      "entry": "main.sh",
+      "contributes": [
+        {
+          "type": "command",
+          "name": "hello-shell",
+          "title": "Hello (Shell)"
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "hello-node",
+      "name": "Hello Node",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "MFP v1 外部插件示例：Node.js 实现，演示 JS 生态可直接接入插件市场。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "demo",
+        "example",
+        "node"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/hello-node",
+      "packageStatus": "planned",
+      "runtime": "node",
+      "entry": "main.js",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "hello_node",
+          "title": "Hello (Node)",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "who": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "json-fmt",
+      "name": "JSON 格式化",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "JSON 美化与校验工具：把一段 JSON 按缩进重排，非法输入返回可读错误。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "json",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/json-fmt",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "json_fmt",
+          "title": "JSON 格式化",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "待格式化的 JSON 文本"
+              },
+              "indent": {
+                "type": "integer",
+                "description": "缩进空格数，默认 2"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "text-stats",
+      "name": "文本统计",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "统计文本的字符数、词数、行数与 UTF-8 字节数。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "text",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/text-stats",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "text_stats",
+          "title": "文本统计",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "待统计文本"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "hash-util",
+      "name": "哈希计算",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "计算文本的 SHA-256 / SHA-1 / MD5 摘要，导出可校验的十六进制。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "crypto",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/hash-util",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "hash_text",
+          "title": "哈希计算",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "待计算文本"
+              },
+              "algo": {
+                "type": "string",
+                "description": "sha256 / sha1 / md5，默认 sha256"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "base64-util",
+      "name": "Base64 编解码",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "Base64 编码与解码，支持 URL-safe 变体。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "encoding",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/base64-util",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "base64_codec",
+          "title": "Base64 编解码",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "输入文本"
+              },
+              "op": {
+                "type": "string",
+                "description": "encode / decode，默认 encode"
+              },
+              "urlsafe": {
+                "type": "boolean",
+                "description": "是否用 URL-safe 变体"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "uuid-gen",
+      "name": "UUID 生成器",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "批量生成 RFC 4122 v4 UUID，一行一个。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "generator",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/uuid-gen",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "uuid_gen",
+          "title": "生成 UUID",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "description": "生成数量，1-100，默认 1"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "url-parse",
+      "name": "URL 解析",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "拆解 URL 的 scheme / host / port / path / query / fragment。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "network",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/url-parse",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "url_parse",
+          "title": "URL 解析",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "待解析 URL"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "regex-tester",
+      "name": "正则测试",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "用指定模式与 flags 测试文本，返回是否命中及全部匹配。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "regex",
+        "node"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/regex-tester",
+      "packageStatus": "planned",
+      "runtime": "node",
+      "entry": "main.js",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "regex_test",
+          "title": "正则测试",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "正则表达式"
+              },
+              "flags": {
+                "type": "string",
+                "description": "g/i/m/s 等标志"
+              },
+              "text": {
+                "type": "string",
+                "description": "被测文本"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "case-convert",
+      "name": "命名风格转换",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "在 camelCase / snake_case / kebab-case / UPPER / lower 之间转换标识符。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "text",
+        "node"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/case-convert",
+      "packageStatus": "planned",
+      "runtime": "node",
+      "entry": "main.js",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "case_convert",
+          "title": "命名风格转换",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "输入标识符"
+              },
+              "style": {
+                "type": "string",
+                "description": "camel/snake/kebab/upper/lower"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "json-diff",
+      "name": "JSON 键差异",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "对比两段 JSON 的顶层键，列出新增、删除与类型变化。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "json",
+        "node"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/json-diff",
+      "packageStatus": "planned",
+      "runtime": "node",
+      "entry": "main.js",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "json_diff",
+          "title": "JSON 键差异",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "string",
+                "description": "基准 JSON"
+              },
+              "b": {
+                "type": "string",
+                "description": "目标 JSON"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "env-lookup",
+      "name": "环境变量查询",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "按名字读取一个环境变量的值，未设置时给出明确提示。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "shell",
+        "env"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/env-lookup",
+      "packageStatus": "planned",
+      "runtime": "sh",
+      "entry": "main.sh",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "env_lookup",
+          "title": "环境变量查询",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "变量名"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "epoch-convert",
+      "name": "时间戳转换",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "把 Unix 秒级时间戳转成可读 UTC 时间；无输入时用当前时间。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "shell",
+        "time"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/epoch-convert",
+      "packageStatus": "planned",
+      "runtime": "sh",
+      "entry": "main.sh",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "epoch_convert",
+          "title": "时间戳转换",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "epoch": {
+                "type": "integer",
+                "description": "秒级时间戳"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "string-util",
+      "name": "字符串长度",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "返回输入字符串的字符长度（POSIX 参数展开实现）。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "utility",
+        "shell",
+        "text"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/string-util",
+      "packageStatus": "planned",
+      "runtime": "sh",
+      "entry": "main.sh",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "string_len",
+          "title": "字符串长度",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "输入字符串"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
     }
   ]
 }

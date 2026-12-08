@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "text-stats",
+  "name": "文本统计",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "text_stats",
+      "title": "文本统计",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "待统计文本"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "统计文本的字符数、词数、行数与 UTF-8 字节数。",
+  "tags": [
+    "utility",
+    "text",
+    "python"
+  ]
+}

@@ -299,5 +299,69 @@ console.log('\n=== 隔离停用判定（evaluateInstalled，真实 catalog 策�
 }
 
 // ---------------------------------------------------------------------------
+// MFP v1 §0/§3：保留前缀、官方市场不可替换（可执行参考实现 + 真实目录断言）
+// ---------------------------------------------------------------------------
+console.log('\n=== MFP v1 治理：保留前缀 / 官方市场不可替换 ===');
+const RESERVED_PREFIXES = ['market.', 'kernel.'];
+const isReservedId = (id) => typeof id === 'string' && RESERVED_PREFIXES.some(p => id.startsWith(p));
+const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
+
+/**
+ * 替换判定：actor 试图替换 target。
+ * 保留插槽 / 不可替换插槽 / 第三方冒用保留 id 一律 ERR_RESERVED_SLOT。
+ * 与宿主运行时的 ERR_RESERVED_SLOT 拒绝路径同构，作为清单→校验→运行时的证据。
+ */
+function evaluateReplacement(actor, target) {
+  if (isReservedId(target.id)) {
+    return { allowed: false, reason: 'ERR_RESERVED_SLOT', detail: `目标 ${target.id} 是内核/官方保留插槽` };
+  }
+  if (target.replaceable === false) {
+    return { allowed: false, reason: 'ERR_RESERVED_SLOT', detail: `目标 ${target.id} 声明 replaceable=false` };
+  }
+  if (isReservedId(actor.id) && !actor.official) {
+    return { allowed: false, reason: 'ERR_RESERVED_SLOT', detail: `第三方 ${actor.id} 冒用保留前缀` };
+  }
+  return { allowed: true, reason: 'ALLOW', detail: `${actor.id} → ${target.id} 可替换` };
+}
+
+const entries = catalog.entries ?? [];
+const marketEntry = entries.find((e) => e.id === 'market.official');
+check(!!marketEntry, 'catalog 含 market.official 官方市场信任锚');
+check(marketEntry?.replaceable === false, 'market.official.replaceable === false（不可替换）');
+check(isOfficial(marketEntry), 'market.official 标记为 official');
+for (const e of entries) {
+  const tag = e.id ?? '(无 id)';
+  const official = isOfficial(e);
+  check(!isReservedId(e.id) || official, `${tag} 保留前缀 market./kernel. 仅限官方条目`);
+  check(!official || e.replaceable === false, `${tag} 官方条目 replaceable 必须为 false`);
+  // 第三方不得以任何形式声明替换官方市场/内核保留插槽。
+  const declaredTargets = [
+    ...(Array.isArray(e.replaces) ? e.replaces : []),
+    ...(e.contributes ?? []).map((c) => c?.replace).filter((r) => typeof r === 'string'),
+  ];
+  for (const target of declaredTargets) {
+    check(isReservedId(target) ? official : true,
+      `${tag} 第三方不得声明替换官方保留插槽 ${target}`);
+  }
+}
+
+const officialMarket = { id: 'market.official', official: true, replaceable: false };
+const officialRenderer = { id: 'kernel.renderer', official: true, replaceable: false };
+const third = { id: 'weather.py', official: false, replaceable: true };
+const otherThird = { id: 'gpu-plus', official: false, replaceable: true };
+const replaceVectors = [
+  ['第三方替换官方市场被拒', third, officialMarket, false, 'ERR_RESERVED_SLOT'],
+  ['第三方替换内核保留渲染器被拒', otherThird, officialRenderer, false, 'ERR_RESERVED_SLOT'],
+  ['第三方冒用保留 id 被拒', { id: 'market.evil', official: false, replaceable: true }, otherThird, false, 'ERR_RESERVED_SLOT'],
+  ['替换 replaceable=false 的普通插件被拒', third, { id: 'pinned', official: false, replaceable: false }, false, 'ERR_RESERVED_SLOT'],
+  ['替换普通可替换插件通过', third, otherThird, true, 'ALLOW'],
+];
+for (const [label, actor, target, wantAllowed, wantReason] of replaceVectors) {
+  const v = evaluateReplacement(actor, target);
+  check(v.allowed === wantAllowed && v.reason === wantReason, label,
+    `[${actor.id} → ${target.id}] → ${v.reason}`);
+}
+
+// ---------------------------------------------------------------------------
 console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
 process.exit(fail === 0 ? 0 : 1);

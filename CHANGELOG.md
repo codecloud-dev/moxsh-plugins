@@ -4,6 +4,21 @@
 
 本文件记录**显著的**用户可见变更。琐碎的排版、内部重构、CI 微调不单独列条目；完整逐笔记录请看 [提交历史](../../commits/main) 与 [Releases](../../releases)。
 
+## [1.1.1] - 2026-12-08
+
+### 新增
+
+- **12 个自研 MFP v1 实用插件**：从单一真源生成，覆盖 Python / Node / POSIX sh 三种运行时，全部真跑通过 `initialize` / `ping` / `tool/call` / `shutdown`。
+  - Python：`json-fmt`（JSON 美化校验）、`text-stats`（字符/词/行/字节统计）、`hash-util`（SHA-256/SHA-1/MD5）、`base64-util`（编解码 + URL-safe）、`uuid-gen`（批量 v4 UUID）、`url-parse`（scheme/host/port/path/query/fragment 拆解）。
+  - Node：`regex-tester`（正则匹配实测）、`case-convert`（camel/snake/kebab/upper/lower 互转）、`json-diff`（顶层键增删改对比）。
+  - POSIX sh：`env-lookup`（用 `printenv` 查环境变量，无 `eval` 注入面）、`epoch-convert`（秒级时间戳转 UTC）、`string-util`（字符串长度）。
+- **单一真源生成**：新增 `scripts` 外的离线生成器从一份定义同时产出 catalog 条目、`plugins.json` 条目与每份 `plugin.json`，三方字段零漂移。
+- **校验器沙箱自适应**：`check-validators.mjs` 的沙箱文件清单改为从 `catalog.json` 的 `entry.path` 推导，新增插件不再需要手改白名单，避免控制组假红。
+
+### 修复
+
+- Shell 插件的 `initialize` 回包不再用 HTML 实体转义（`&quot;` 会产出非法 JSON），改为单引号内原样保留双引号；`get_str` 辅助函数改为按传入字段名取值。
+
 ## [1.1.0] - 2026-12-05
 
 ### 新增

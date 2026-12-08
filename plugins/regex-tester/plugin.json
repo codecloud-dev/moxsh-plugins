@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "2.0",
+  "id": "regex-tester",
+  "name": "正则测试",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "node",
+  "entry": "main.js",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "regex_test",
+      "title": "正则测试",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "正则表达式"
+          },
+          "flags": {
+            "type": "string",
+            "description": "g/i/m/s 等标志"
+          },
+          "text": {
+            "type": "string",
+            "description": "被测文本"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "用指定模式与 flags 测试文本，返回是否命中及全部匹配。",
+  "tags": [
+    "utility",
+    "regex",
+    "node"
+  ]
+}

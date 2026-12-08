@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hello-shell",
+  "name": "Hello Shell",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "sh",
+  "entry": "main.sh",
+  "contributes": [
+    {
+      "type": "command",
+      "name": "hello-shell",
+      "title": "Hello (Shell)"
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "MFP v1 外部插件示例：纯 POSIX sh 实现，零依赖，演示极低编写门槛。",
+  "tags": ["demo", "example", "shell"]
+}

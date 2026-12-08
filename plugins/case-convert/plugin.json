@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "2.0",
+  "id": "case-convert",
+  "name": "命名风格转换",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "node",
+  "entry": "main.js",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "case_convert",
+      "title": "命名风格转换",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "输入标识符"
+          },
+          "style": {
+            "type": "string",
+            "description": "camel/snake/kebab/upper/lower"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "在 camelCase / snake_case / kebab-case / UPPER / lower 之间转换标识符。",
+  "tags": [
+    "utility",
+    "text",
+    "node"
+  ]
+}

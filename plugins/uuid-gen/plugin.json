@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "uuid-gen",
+  "name": "UUID 生成器",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "uuid_gen",
+      "title": "生成 UUID",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "生成数量，1-100，默认 1"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "批量生成 RFC 4122 v4 UUID，一行一个。",
+  "tags": [
+    "utility",
+    "generator",
+    "python"
+  ]
+}

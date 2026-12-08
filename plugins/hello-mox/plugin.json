@@ -36,6 +36,7 @@
     "hooks": ["onEnable"]
   },
   "permissions": [],
+  "replaceable": false,
   "capabilities": ["demo"],
   "updatedAt": "2026-09-30T00:00:00Z"
 }

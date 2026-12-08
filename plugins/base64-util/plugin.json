@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "2.0",
+  "id": "base64-util",
+  "name": "Base64 编解码",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "base64_codec",
+      "title": "Base64 编解码",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "输入文本"
+          },
+          "op": {
+            "type": "string",
+            "description": "encode / decode，默认 encode"
+          },
+          "urlsafe": {
+            "type": "boolean",
+            "description": "是否用 URL-safe 变体"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "Base64 编码与解码，支持 URL-safe 变体。",
+  "tags": [
+    "utility",
+    "encoding",
+    "python"
+  ]
+}

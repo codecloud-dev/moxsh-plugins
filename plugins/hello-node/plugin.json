@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hello-node",
+  "name": "Hello Node",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "node",
+  "entry": "main.js",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "hello_node",
+      "title": "Hello (Node)",
+      "schema": {
+        "type": "object",
+        "properties": { "who": { "type": "string" } }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "MFP v1 外部插件示例：Node.js 实现，演示 JS 生态可直接接入插件市场。",
+  "tags": ["demo", "example", "node"]
+}

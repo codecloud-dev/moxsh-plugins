@@ -13,6 +13,10 @@ const outDir = join(root, 'pkg');
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8'));
 const catalogSchema = JSON.parse(readFileSync(join(root, 'schema/catalog.schema.json'), 'utf8'));
 const semverRe = new RegExp(catalogSchema.$defs.semver.pattern);
+const SLOT_TYPES = ['tool','skill','command','ui','theme','keybinding','session-backend','inference-backend','renderer','provider'];
+const RESERVED_PREFIXES = ['market.', 'kernel.'];
+const isReservedId = (id) => typeof id === 'string' && RESERVED_PREFIXES.some(p => id.startsWith(p));
+const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
 
 let pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.error('  ✗ ' + msg); } };
@@ -75,6 +79,31 @@ for (const entry of catalog.entries ?? []) {
   const expected = createHmac('sha256', SIGNING_KEY).update(manifestBuf).digest('hex');
   ok((files.get('signature') ?? Buffer.alloc(0)).toString('ascii').trim() === expected,
      `${name} signature 与 manifest 原文不匹配（包被篡改或密钥不一致）`);
+
+  // MFP v2：外部插件的字段、插槽与入口源码必须真的进包，且未被篡改。
+  if (doc.schemaVersion === '2.0') {
+    ok(typeof doc.runtime === 'string' && /^[A-Za-z0-9._+-]+$/.test(doc.runtime),
+       `${name} v2 清单缺合法 runtime`);
+    ok(typeof doc.entry === 'string' && doc.entry.length > 0, `${name} v2 清单缺合法 entry`);
+    ok(typeof doc.minPluginApi === 'string' && doc.minPluginApi.length > 0, `${name} v2 清单缺 minPluginApi`);
+    ok(typeof doc.replaceable === 'boolean', `${name} v2 清单缺 replaceable`);
+    ok(Array.isArray(doc.contributes) &&
+       doc.contributes.every((c) => c && SLOT_TYPES.includes(c.type)),
+       `${name} v2 清单含非法 contributes 插槽类型`);
+    ok(!isReservedId(doc.id) || isOfficial(entry), `${name} 第三方使用保留前缀`);
+    ok(!isOfficial(entry) || doc.replaceable === false, `${name} 官方条目 replaceable 必须为 false`);
+    for (const c of doc.contributes ?? []) {
+      ok(!(typeof c?.replace === 'string' && isReservedId(c.replace)) || isOfficial(entry),
+         `${name} 第三方试图替换官方保留插槽`);
+    }
+    const entryRel = `payload/${doc.entry}`;
+    const packaged = files.get(entryRel);
+    ok(!!packaged, `${name} 缺入口源码 ${entryRel}（外部插件不可运行）`);
+    if (packaged) {
+      const source = readFileSync(join(root, entry.path, doc.entry));
+      ok(packaged.equals(source), `${name} 入口源码与仓库源文件不一致（包被篡改）`);
+    }
+  }
 }
 
 console.log(`\n结果：${pass} 通过 / ${fail} 失败`);

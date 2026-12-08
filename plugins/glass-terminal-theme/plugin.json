@@ -36,6 +36,7 @@
     "hooks": ["onEnable", "onApply"]
   },
   "permissions": [],
+  "replaceable": false,
   "capabilities": ["theme.glass"],
   "updatedAt": "2026-10-07T00:00:00Z"
 }

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "2.0",
+  "id": "json-diff",
+  "name": "JSON 键差异",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "node",
+  "entry": "main.js",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "json_diff",
+      "title": "JSON 键差异",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "description": "基准 JSON"
+          },
+          "b": {
+            "type": "string",
+            "description": "目标 JSON"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "对比两段 JSON 的顶层键，列出新增、删除与类型变化。",
+  "tags": [
+    "utility",
+    "json",
+    "node"
+  ]
+}

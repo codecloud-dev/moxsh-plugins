@@ -35,6 +35,12 @@ const sameSet = (a, b) =>
   JSON.stringify(sortStr(a)) === JSON.stringify(sortStr(b));
 // 撤销名单命中忽略构建元数据（与运行时 isRevoked 的 semver 等价语义一致）。
 const stripBuild = (v) => (typeof v === 'string' ? v.split('+')[0] : v);
+// MFP v1 §3 能力插槽类型 + §5 保留 id 前缀；与两份 schema 的 $defs.contrib enum 对齐。
+const SLOT_TYPES = ['tool','skill','command','ui','theme','keybinding','session-backend','inference-backend','renderer','provider'];
+const RESERVED_PREFIXES = ['market.', 'kernel.'];
+const isReservedId = (id) => typeof id === 'string' && RESERVED_PREFIXES.some(p => id.startsWith(p));
+const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
+const runtimeRe = /^[A-Za-z0-9._+-]+$/;
 
 console.log('=== Schema 规则自测 ===');
 const catProps = catalogSchema.$defs?.entry?.properties ?? {};
@@ -101,6 +107,41 @@ for (const [label, def] of [['catalog', catalogSchema.$defs?.integrity], ['entry
   ok(!!def?.properties?.signature?.properties?.keyId, `${label} schema 缺 signature.keyId`);
 }
 
+console.log('=== MFP v2 清单契约（schema 结构）===');
+const catContribEnum = catalogSchema.$defs?.contrib?.properties?.type?.enum ?? [];
+const entryContribEnum = entrySchema.$defs?.contrib?.properties?.type?.enum ?? [];
+ok(JSON.stringify(catContribEnum) === JSON.stringify(SLOT_TYPES),
+   'catalog.schema.json 的 $defs.contrib.type.enum 与 MFP §3 插槽类型不一致');
+ok(JSON.stringify(entryContribEnum) === JSON.stringify(SLOT_TYPES),
+   'entry-schema.json 的 $defs.contrib.type.enum 与 MFP §3 插槽类型不一致');
+ok(JSON.stringify(catContribEnum) === JSON.stringify(entryContribEnum), '两份 schema 的插槽类型枚举不一致');
+ok(!!catalogSchema.$defs?.runtime?.pattern && !!entrySchema.$defs?.runtime?.pattern,
+   '两份 schema 缺 $defs.runtime.pattern');
+ok(catalogSchema.$defs?.runtime?.pattern === entrySchema.$defs?.runtime?.pattern,
+   '两份 schema 的 runtime 模式不一致');
+for (const [label, props] of [['catalog', catProps], ['entry', entrySchema.properties ?? {}]]) {
+  for (const key of ['runtime', 'entry', 'contributes', 'replaceable', 'minPluginApi']) {
+    ok(!!props[key], `${label} schema 缺 v2 字段 ${key}`);
+  }
+}
+ok(catProps.contributes?.items?.$ref === '#/$defs/contrib',
+   'catalog.schema.json 的 contributes.items 未指向 $defs/contrib');
+ok(entrySchema.properties?.contributes?.items?.$ref === '#/$defs/contrib',
+   'entry-schema.json 的 contributes.items 未指向 $defs/contrib');
+ok(catProps.runtime?.$ref === '#/$defs/runtime', 'catalog.schema.json 的 runtime 未指向 $defs/runtime');
+ok(entrySchema.properties?.runtime?.$ref === '#/$defs/runtime', 'entry-schema.json 的 runtime 未指向 $defs/runtime');
+ok(JSON.stringify(catalogSchema.properties?.schemaVersion?.enum ?? []) === JSON.stringify(['1.0', '2.0']),
+   'catalog.schema.json 的 schemaVersion 未同时接受 1.0/2.0');
+ok(JSON.stringify(entrySchema.properties?.schemaVersion?.enum ?? []) === JSON.stringify(['1.0', '2.0']),
+   'entry-schema.json 的 schemaVersion 未同时接受 1.0/2.0（v1 清单会被拒，破坏向后兼容）');
+// 负向探针：runtime 模式必须拒绝「解释器 + 参数」等注入写法
+const runtimeReFromSchema = entrySchema.$defs?.runtime?.pattern ? new RegExp(entrySchema.$defs.runtime.pattern) : null;
+if (runtimeReFromSchema) {
+  for (const bad of ['python3 main.py', '../evil', 'sh;rm -rf']) {
+    ok(!runtimeReFromSchema.test(bad), `runtime 模式不应接受 ${bad}`);
+  }
+}
+
 console.log('=== catalog.json 契约 ===');
 ok(Array.isArray(catalog.entries) && catalog.entries.length > 0, 'catalog.entries 为空');
 const idRe = /^(?!\.)[A-Za-z0-9._-]+$/;
@@ -137,6 +178,27 @@ for (const e of catalog.entries ?? []) {
     ok(e.sizeBytes > 0, `${tag} 标记 available 却 sizeBytes=0`);
     ok(!!e.integrity?.checksum, `${tag} 已发布却缺 integrity.checksum`);
     ok(!!e.integrity?.signature, `${tag} 已发布却缺 integrity.signature`);
+  }
+  // MFP §0 铁律 1：market. / kernel. 为官方保留前缀；官方条目不可替换。
+  if (isReservedId(e.id)) {
+    ok(isOfficial(e), `${tag} 保留前缀 id(${e.id}) 只能用于官方条目`);
+  }
+  if (isOfficial(e)) {
+    ok(e.replaceable === false, `${tag} 官方条目 replaceable 必须为 false`);
+  }
+  // MFP §3：插槽类型 enum 校验 + 第三方不得声明替换保留插槽。
+  for (const c of e.contributes ?? []) {
+    ok(!!c && SLOT_TYPES.includes(c.type), `${tag} contribution.type(${c?.type}) 不是合法插槽类型`);
+    if (typeof c?.replace === 'string' && isReservedId(c.replace)) {
+      ok(isOfficial(e), `${tag} 第三方不得声明替换官方保留插槽 ${c.replace}`);
+    }
+  }
+  // v2 字段自洽：出现任一 v2 字段即按 v2 清单校验；三类字段都缺则走 v1 旧路径。
+  if (e.entry || e.contributes || e.runtime) {
+    ok(typeof e.runtime === 'string' && runtimeRe.test(e.runtime), `${tag} v2 条目缺合法 runtime`);
+    ok(typeof e.entry === 'string' && e.entry.length > 0, `${tag} v2 条目缺合法 entry`);
+    ok(Array.isArray(e.contributes), `${tag} v2 条目缺 contributes 数组`);
+    ok(typeof e.minPluginApi === 'string' && e.minPluginApi.length > 0, `${tag} v2 条目缺 minPluginApi`);
   }
 }
 
@@ -207,6 +269,21 @@ for (const p of pluginList) {
        `${tag} ${pjPath}.minVersion(${pj.minVersion}) != catalog.json.minVersion(${c.minVersion})`);
     ok(sameSet(pj.revokedVersions, c.revokedVersions),
        `${tag} ${pjPath}.revokedVersions 与 catalog.json 不一致`);
+    // MFP v2：runtime/entry/contributes/replaceable/minPluginApi 也必须三方一致。
+    if (c.entry || c.contributes || c.runtime) {
+      for (const key of ['runtime', 'entry', 'minPluginApi']) {
+        ok(p[key] === c[key] && pj[key] === c[key],
+           `${tag} v2 字段 ${key} 三方不一致（catalog=${c[key]} plugins=${p[key]} manifest=${pj[key]}）`);
+      }
+      ok(JSON.stringify(p.contributes ?? null) === JSON.stringify(c.contributes ?? null),
+         `${tag} plugins.json.contributes 与 catalog 不一致`);
+      ok(JSON.stringify(pj.contributes ?? null) === JSON.stringify(c.contributes ?? null),
+         `${tag} plugin.json.contributes 与 catalog 不一致`);
+    }
+    if (c.replaceable !== undefined) {
+      ok(p.replaceable === c.replaceable && pj.replaceable === c.replaceable,
+         `${tag} replaceable 三方不一致`);
+    }
   } else {
     ok(false, `${tag} 缺包内 ${pjPath}`);
   }
