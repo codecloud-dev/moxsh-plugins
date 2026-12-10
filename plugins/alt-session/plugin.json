@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "alt-session",
+  "name": "远程会话后端",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "session-backend",
+      "name": "remote_session",
+      "title": "远程会话后端",
+      "replace": "session-backend:ssh",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "替换官方 session-backend:ssh：声明自定义会话 transport。",
+  "author": "codecloud-dev",
+  "tags": [
+    "replacement",
+    "replaces-official",
+    "session"
+  ]
+}

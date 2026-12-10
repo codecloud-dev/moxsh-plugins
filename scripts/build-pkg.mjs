@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIGNING_KEY = process.env.MOX_PKG_SIGNING_KEY || 'moxsh-public-demo-key';
 const outDir = join(root, 'pkg');
 const SLOT_TYPES = ['tool','skill','command','ui','theme','keybinding','session-backend','inference-backend','renderer','provider'];
-const RESERVED_PREFIXES = ['market.', 'kernel.'];
+const RESERVED_PREFIXES = ['market.']; // dsh 式：唯一信任锚是官方市场；kernel.* 是可替换的官方 bundle 命名空间
 const isReservedId = (id) => typeof id === 'string' && RESERVED_PREFIXES.some(p => id.startsWith(p));
 const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
 

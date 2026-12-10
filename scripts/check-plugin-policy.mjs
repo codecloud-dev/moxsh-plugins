@@ -302,7 +302,7 @@ console.log('\n=== 隔离停用判定（evaluateInstalled，真实 catalog 策�
 // MFP v1 §0/§3：保留前缀、官方市场不可替换（可执行参考实现 + 真实目录断言）
 // ---------------------------------------------------------------------------
 console.log('\n=== MFP v1 治理：保留前缀 / 官方市场不可替换 ===');
-const RESERVED_PREFIXES = ['market.', 'kernel.'];
+const RESERVED_PREFIXES = ['market.']; // dsh 式：唯一信任锚是官方市场；kernel.* 是可替换的官方 bundle 命名空间
 const isReservedId = (id) => typeof id === 'string' && RESERVED_PREFIXES.some(p => id.startsWith(p));
 const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
 
@@ -313,7 +313,7 @@ const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
  */
 function evaluateReplacement(actor, target) {
   if (isReservedId(target.id)) {
-    return { allowed: false, reason: 'ERR_RESERVED_SLOT', detail: `目标 ${target.id} 是内核/官方保留插槽` };
+    return { allowed: false, reason: 'ERR_RESERVED_SLOT', detail: `目标 ${target.id} 是官方市场信任锚` };
   }
   if (target.replaceable === false) {
     return { allowed: false, reason: 'ERR_RESERVED_SLOT', detail: `目标 ${target.id} 声明 replaceable=false` };
@@ -332,9 +332,9 @@ check(isOfficial(marketEntry), 'market.official 标记为 official');
 for (const e of entries) {
   const tag = e.id ?? '(无 id)';
   const official = isOfficial(e);
-  check(!isReservedId(e.id) || official, `${tag} 保留前缀 market./kernel. 仅限官方条目`);
+  check(!isReservedId(e.id) || official, `${tag} 官方市场前缀 market. 仅限官方条目`);
   check(!official || e.replaceable === false, `${tag} 官方条目 replaceable 必须为 false`);
-  // 第三方不得以任何形式声明替换官方市场/内核保留插槽。
+  // 第三方不得以任何形式声明替换官方市场信任锚（官方功能插槽可替换）。
   const declaredTargets = [
     ...(Array.isArray(e.replaces) ? e.replaces : []),
     ...(e.contributes ?? []).map((c) => c?.replace).filter((r) => typeof r === 'string'),
@@ -345,14 +345,35 @@ for (const e of entries) {
   }
 }
 
+// dsh 实证：目录里存在真实插件声明替换官方默认 bundle 插槽（官方功能可被替换）。
+const replacementEntries = entries.filter((e) =>
+  (e.contributes ?? []).some((c) => typeof c?.replace === 'string' && !isReservedId(c.replace)));
+check(replacementEntries.length >= 6,
+  `目录含 ≥6 个替换官方功能插槽的自研插件（实际 ${replacementEntries.length}）`);
+{
+  const OFFICIAL_SLOTS = new Set([
+    'command:clear', 'theme:glass', 'renderer:cpu', 'session-backend:ssh',
+    'inference-backend:llama-cpp', 'ui:statusbar',
+  ]);
+  for (const e of replacementEntries) {
+    const targets = (e.contributes ?? []).map((c) => c.replace).filter((r) => typeof r === 'string');
+    for (const t of targets) {
+      check(OFFICIAL_SLOTS.has(t) || !t.startsWith('market.'),
+        `${e.id} 替换目标 ${t} 合法（官方 bundle 插槽或第三方，不含市场信任锚）`);
+    }
+  }
+}
+
 const officialMarket = { id: 'market.official', official: true, replaceable: false };
-const officialRenderer = { id: 'kernel.renderer', official: true, replaceable: false };
+// dsh 式：官方内置功能（kernel.* / bundle.official）是可替换的默认实现，不再是保留插槽。
+const officialRenderer = { id: 'kernel.renderer', official: true, replaceable: true };
 const third = { id: 'weather.py', official: false, replaceable: true };
 const otherThird = { id: 'gpu-plus', official: false, replaceable: true };
 const replaceVectors = [
   ['第三方替换官方市场被拒', third, officialMarket, false, 'ERR_RESERVED_SLOT'],
-  ['第三方替换内核保留渲染器被拒', otherThird, officialRenderer, false, 'ERR_RESERVED_SLOT'],
-  ['第三方冒用保留 id 被拒', { id: 'market.evil', official: false, replaceable: true }, otherThird, false, 'ERR_RESERVED_SLOT'],
+  ['第三方替换官方默认渲染器允许（dsh 一切皆插件）', otherThird, officialRenderer, true, 'ALLOW'],
+  ['第三方冒用官方市场 id 被拒', { id: 'market.evil', official: false, replaceable: true }, otherThird, false, 'ERR_RESERVED_SLOT'],
+  ['第三方使用 kernel.* 作为自身 id 允许（不再是保留前缀）', { id: 'kernel.custom', official: false, replaceable: true }, otherThird, true, 'ALLOW'],
   ['替换 replaceable=false 的普通插件被拒', third, { id: 'pinned', official: false, replaceable: false }, false, 'ERR_RESERVED_SLOT'],
   ['替换普通可替换插件通过', third, otherThird, true, 'ALLOW'],
 ];

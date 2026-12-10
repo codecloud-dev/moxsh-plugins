@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "text-reverse",
+  "name": "文本反转",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "text_reverse",
+      "title": "文本反转",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "按字符反转文本（支持 Unicode）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "text",
+    "python"
+  ]
+}

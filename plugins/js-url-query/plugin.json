@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "js-url-query",
+  "name": "URL 查询解析",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "node",
+  "entry": "main.js",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "js_url_query",
+      "title": "查询解析",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "解析 query string 为对象（Node）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "web",
+    "node"
+  ]
+}

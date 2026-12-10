@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "text-indent",
+  "name": "文本缩进",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "text_indent",
+      "title": "文本缩进",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "给多行文本统一加/减缩进。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "text",
+    "python"
+  ]
+}

@@ -14,7 +14,7 @@ const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8'));
 const catalogSchema = JSON.parse(readFileSync(join(root, 'schema/catalog.schema.json'), 'utf8'));
 const semverRe = new RegExp(catalogSchema.$defs.semver.pattern);
 const SLOT_TYPES = ['tool','skill','command','ui','theme','keybinding','session-backend','inference-backend','renderer','provider'];
-const RESERVED_PREFIXES = ['market.', 'kernel.'];
+const RESERVED_PREFIXES = ['market.']; // dsh 式：唯一信任锚是官方市场；kernel.* 是可替换的官方 bundle 命名空间
 const isReservedId = (id) => typeof id === 'string' && RESERVED_PREFIXES.some(p => id.startsWith(p));
 const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
 

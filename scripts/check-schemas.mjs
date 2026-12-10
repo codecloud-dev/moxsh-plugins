@@ -37,7 +37,7 @@ const sameSet = (a, b) =>
 const stripBuild = (v) => (typeof v === 'string' ? v.split('+')[0] : v);
 // MFP v1 §3 能力插槽类型 + §5 保留 id 前缀；与两份 schema 的 $defs.contrib enum 对齐。
 const SLOT_TYPES = ['tool','skill','command','ui','theme','keybinding','session-backend','inference-backend','renderer','provider'];
-const RESERVED_PREFIXES = ['market.', 'kernel.'];
+const RESERVED_PREFIXES = ['market.']; // dsh 式：唯一信任锚是官方市场；kernel.* 是可替换的官方 bundle 命名空间
 const isReservedId = (id) => typeof id === 'string' && RESERVED_PREFIXES.some(p => id.startsWith(p));
 const isOfficial = (e) => Array.isArray(e.tags) && e.tags.includes('official');
 const runtimeRe = /^[A-Za-z0-9._+-]+$/;
@@ -179,7 +179,7 @@ for (const e of catalog.entries ?? []) {
     ok(!!e.integrity?.checksum, `${tag} 已发布却缺 integrity.checksum`);
     ok(!!e.integrity?.signature, `${tag} 已发布却缺 integrity.signature`);
   }
-  // MFP §0 铁律 1：market. / kernel. 为官方保留前缀；官方条目不可替换。
+  // MFP §0 铁律 1：仅 market. 为官方市场信任锚；官方功能插槽（含 kernel bundle）可替换。
   if (isReservedId(e.id)) {
     ok(isOfficial(e), `${tag} 保留前缀 id(${e.id}) 只能用于官方条目`);
   }
@@ -190,7 +190,7 @@ for (const e of catalog.entries ?? []) {
   for (const c of e.contributes ?? []) {
     ok(!!c && SLOT_TYPES.includes(c.type), `${tag} contribution.type(${c?.type}) 不是合法插槽类型`);
     if (typeof c?.replace === 'string' && isReservedId(c.replace)) {
-      ok(isOfficial(e), `${tag} 第三方不得声明替换官方保留插槽 ${c.replace}`);
+      ok(isOfficial(e), `${tag} 第三方不得声明替换官方市场信任锚 ${c.replace}`);
     }
   }
   // v2 字段自洽：出现任一 v2 字段即按 v2 清单校验；三类字段都缺则走 v1 旧路径。

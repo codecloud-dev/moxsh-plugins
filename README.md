@@ -89,18 +89,20 @@ moxsh-plugins/
 > **MFP v1 外部插件（schemaVersion 2.0）已上线**：插件不再只能编译进 APK。
 > Python / Shell / Node / Go 等任何能读写 stdin/stdout 的进程都能当插件，宿主通过
 > stdio NDJSON 调用 `initialize` / `ping` / `tool/call` / `shutdown`。
-> 已提供 [`hello-python`](plugins/hello-python)、[`hello-shell`](plugins/hello-shell)、
-> [`hello-node`](plugins/hello-node) 三个最小示例，以及 12 个自研实用插件：
-> [`json-fmt`](plugins/json-fmt)、[`text-stats`](plugins/text-stats)、
-> [`hash-util`](plugins/hash-util)、[`base64-util`](plugins/base64-util)、
-> [`uuid-gen`](plugins/uuid-gen)、[`url-parse`](plugins/url-parse)（Python）；
-> [`regex-tester`](plugins/regex-tester)、[`case-convert`](plugins/case-convert)、
-> [`json-diff`](plugins/json-diff)（Node）；
-> [`env-lookup`](plugins/env-lookup)、[`epoch-convert`](plugins/epoch-convert)、
-> [`string-util`](plugins/string-util)（POSIX sh）。
-> [`market.official`](plugins/market.official) 是不可替换信任锚。
+> 仓库现有 **50 个插件**：`hello-*` 三个最小示例 + 44 个自研插件（Python / Node / POSIX sh）
+> + `market.official` 信任锚。全部由 [`scripts/gen_plugins.py`](scripts/gen_plugins.py) 单一真源生成。
+>
+> **dsh 式「一切皆插件」**：唯一不可替换的是 [`market.official`](plugins/market.official) 市场信任锚；
+> 内核自带功能（清屏命令、主题、渲染器、会话/推理后端、状态栏 UI）以**官方默认 bundle**
+> 注册进同一插槽表，**全部可被第三方替换**，禁用后由撤销栈自动恢复官方实现。目录里有 6 个
+> 真实替换插件示范：[`alt-clear`](plugins/alt-clear)（替换 `command:clear`）、
+> [`alt-theme`](plugins/alt-theme)（`theme:glass`）、[`alt-renderer`](plugins/alt-renderer)（`renderer:cpu`）、
+> [`alt-session`](plugins/alt-session)、[`alt-inference`](plugins/alt-inference)、
+> [`alt-statusbar`](plugins/alt-statusbar)。`kernel.*` 不再是保留前缀。
+>
 > 编写指南见 [`docs/WRITE_A_PLUGIN.md`](docs/WRITE_A_PLUGIN.md)，
 > 协议见 [`docs/plugin-fabric-protocol.md`](docs/plugin-fabric-protocol.md)。
+> 重新生成：`python3 scripts/gen_plugins.py`（幂等）。
 
 ---
 

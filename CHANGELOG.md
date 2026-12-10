@@ -4,6 +4,25 @@
 
 本文件记录**显著的**用户可见变更。琐碎的排版、内部重构、CI 微调不单独列条目；完整逐笔记录请看 [提交历史](../../commits/main) 与 [Releases](../../releases)。
 
+## [1.2.0] - 2026-12-10
+
+### 新增
+
+- **32 个自研插件**：目录从 18 扩到 50 个。新增 Python 工具 19 个（`json-min`/`json-keys`/`json-validate`/`text-reverse`/`text-trim`/`text-case`/`word-count`/`hash-sha512`/`hash-md5`/`base64-decode`/`url-encode`/`regex-find`/`csv-json`/`num-base`/`uuid-validate`/`json-diff-deep`/`text-indent`/`time-format`/`random-pick`）、Node 4 个（`js-string-template`/`js-url-query`/`js-json-path`/`js-time-ago`）、POSIX sh 3 个（`sh-lines`/`sh-which`/`sh-env-filter`），以及 6 个**官方功能替换插件**（见下）。
+- **dsh 式官方功能替换实证**：`alt-clear`/`alt-theme`/`alt-renderer`/`alt-session`/`alt-inference`/`alt-statusbar` 分别声明 `replace` 指向官方默认 bundle 插槽（`command:clear`/`theme:glass`/`renderer:cpu`/`session-backend:ssh`/`inference-backend:llama-cpp`/`ui:statusbar`），真实演示「官方功能也能被替换、禁用后恢复」。
+- **单一真源生成器入库**：`scripts/gen_plugins.py` 一次定义同时产出 50 个插件目录的清单/入口/README 与两份索引，幂等、零漂移。
+
+### 变更
+
+- **保留策略收紧为唯一信任锚**：`kernel.*` 不再是保留前缀（它是可替换的官方 bundle 命名空间）；四套校验脚本的 `RESERVED_PREFIXES` 统一改为仅 `market.`，并把「替换内核保留插槽被拒」的策略向量改为「替换官方默认渲染器允许」。
+- 协议文档 `docs/plugin-fabric-protocol.md` 同步为 dsh Bundle 模型（三角色 + 官方默认 bundle 插槽表）。
+
+### 验证
+
+- 六套校验全绿：`check-schemas` / `check-plugin-policy`（158 断言）/ `check-validators` / `check-examples` / `check-scaffold` / `safe-path`。
+- `build-pkg` + `check-pkg`：50 个 `.mox` 包全部构建并通过 982 条校验。
+- 生成器幂等：重复运行字节级一致；SHA-512("abc") 与 NIST 向量一致。
+
 ## [1.1.1] - 2026-12-08
 
 ### 新增

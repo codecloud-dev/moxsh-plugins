@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "base64-decode",
+  "name": "Base64 解码",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "base64_decode",
+      "title": "Base64 解码",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "解码 Base64（含 URL-safe），非法输入给可读错误。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "encoding",
+    "python"
+  ]
+}

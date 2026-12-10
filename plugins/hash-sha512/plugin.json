@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hash-sha512",
+  "name": "SHA-512 摘要",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "hash_sha512",
+      "title": "SHA-512",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "计算文本的 SHA-512 十六进制摘要。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "crypto",
+    "python"
+  ]
+}

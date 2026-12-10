@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "js-time-ago",
+  "name": "相对时间",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "node",
+  "entry": "main.js",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "js_time_ago",
+      "title": "相对时间",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "把 ISO 时间转成「n 分钟前」中文相对时间（Node）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "time",
+    "node"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "json-diff-deep",
+  "name": "JSON 深度对比",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "json_diff_deep",
+      "title": "JSON 深度对比",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "递归对比两个 JSON 的键与值差异（含类型）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "json",
+    "python"
+  ]
+}

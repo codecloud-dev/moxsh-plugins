@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "text-trim",
+  "name": "文本清理",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "text_trim",
+      "title": "文本清理",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "去首尾空白、归一化 CRLF、折叠连续空行。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "text",
+    "python"
+  ]
+}

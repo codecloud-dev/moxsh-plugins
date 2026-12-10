@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "alt-renderer",
+  "name": "轻量渲染器",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "renderer",
+      "name": "lite_renderer",
+      "title": "轻量渲染器",
+      "replace": "renderer:cpu",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "替换官方 renderer:cpu：声明一个轻量渲染器 provider。",
+  "author": "codecloud-dev",
+  "tags": [
+    "replacement",
+    "replaces-official",
+    "renderer"
+  ]
+}

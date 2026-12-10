@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "uuid-validate",
+  "name": "UUID 校验",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "uuid_validate",
+      "title": "UUID 校验",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "校验并规范化 UUID（v1-v5）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "encoding",
+    "python"
+  ]
+}

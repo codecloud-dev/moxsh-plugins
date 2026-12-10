@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "sh-which",
+  "name": "命令探测",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "sh",
+  "entry": "main.sh",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "sh_which",
+      "title": "命令探测",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "检查一组命令是否在 PATH 中（POSIX sh）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "sys",
+    "shell"
+  ]
+}

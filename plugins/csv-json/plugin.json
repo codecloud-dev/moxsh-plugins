@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "csv-json",
+  "name": "CSV→JSON",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "csv_json",
+      "title": "CSV 转 JSON",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "把简单 CSV 文本转成 JSON 数组。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "data",
+    "python"
+  ]
+}

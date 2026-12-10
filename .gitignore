@@ -18,3 +18,7 @@ keys/mox-plugin-priv.pem
 
 # 构建产物：由 build-pkg workflow 生成并上传 artifact，不入库
 pkg/
+
+# Python bytecode
+__pycache__/
+*.pyc

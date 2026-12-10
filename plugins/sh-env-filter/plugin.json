@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "sh-env-filter",
+  "name": "环境变量过滤",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "sh",
+  "entry": "main.sh",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "sh_env_filter",
+      "title": "环境变量过滤",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "按前缀列出环境变量（POSIX sh，无 eval）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "utility",
+    "sys",
+    "shell"
+  ]
+}
