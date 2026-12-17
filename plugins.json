@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
-  "repoVersion": "1.2.0",
-  "updated": "2026-12-10",
+  "repoVersion": "1.3.0",
+  "updated": "2026-12-12",
   "plugins": [
     {
       "id": "hello-mox",
@@ -2069,6 +2069,260 @@
           "name": "mini_statusbar",
           "title": "极简状态栏",
           "replace": "ui:statusbar",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "mfp-profile-lint",
+      "name": "Profile 校验",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "校验 MFP profile JSON：bundle/patch 顺序与禁止替换市场锚。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "mfp",
+        "profile",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/mfp-profile-lint",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "mfp_profile_lint",
+          "title": "Profile 校验",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "mfp-bundle-plan",
+      "name": "Bundle 叠加计划",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "把 bundle/patch 列表排成 dsh 式叠加顺序并标记可逆性。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "mfp",
+        "bundle",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/mfp-bundle-plan",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "mfp_bundle_plan",
+          "title": "Bundle 计划",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "mfp-slot-diff",
+      "name": "插槽差异",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "对比两份 slot owner JSON，列出新增/删除/替换（含恢复提示）。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "mfp",
+        "slot",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/mfp-slot-diff",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "mfp_slot_diff",
+          "title": "插槽差异",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "mfp-manifest-check",
+      "name": "MFP 清单体检",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "检查插件清单必备字段与唯一信任锚规则（离线纯标准库）。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "mfp",
+        "manifest",
+        "python"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/mfp-manifest-check",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "mfp_manifest_check",
+          "title": "清单体检",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "alt-input",
+      "name": "离线输入法",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "替换官方 command:input：追加本地词库提示，不联网。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "replacement",
+        "replaces-official",
+        "input"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/alt-input",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "command",
+          "name": "offline_ime",
+          "title": "离线输入法",
+          "replace": "command:input",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "alt-market-ui",
+      "name": "极简市场首页",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "替换官方 ui:marketplace：只展示已签名与可回滚插件。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "replacement",
+        "replaces-official",
+        "market"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/alt-market-ui",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "ui",
+          "name": "lean_market",
+          "title": "极简市场首页",
+          "replace": "ui:marketplace",
           "schema": {
             "type": "object",
             "properties": {

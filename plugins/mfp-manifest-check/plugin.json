@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "2.0",
+  "id": "mfp-manifest-check",
+  "name": "MFP 清单体检",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "mfp_manifest_check",
+      "title": "清单体检",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "检查插件清单必备字段与唯一信任锚规则（离线纯标准库）。",
+  "author": "codecloud-dev",
+  "tags": [
+    "mfp",
+    "manifest",
+    "python"
+  ]
+}

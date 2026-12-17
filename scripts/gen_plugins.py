@@ -16,8 +16,8 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_VERSION = "1.2.0"
-UPDATED = "2026-12-10"
+REPO_VERSION = "1.3.0"
+UPDATED = "2026-12-12"
 AUTHOR = "codecloud-dev"
 REPOSITORY = "codecloud-dev/moxsh-plugins"
 MIN_APP = "0.7.0"
@@ -206,6 +206,78 @@ try: n = max(1, min(int(args.get('n') or 1), len(items)))
 except ValueError: n = 1
 return ", ".join(random.sample(items, n))
 """),
+    ("mfp-profile-lint", "Profile 校验", "校验 MFP profile JSON：bundle/patch 顺序与禁止替换市场锚。",
+     "mfp_profile_lint", "Profile 校验", ["mfp", "profile", "python"], """
+try:
+    obj = json.loads(args.get('text') or '{}')
+except Exception as exc:
+    return "非法 profile JSON: %s" % exc
+if not isinstance(obj, dict):
+    return "profile 必须是对象"
+layers = obj.get('layers') or []
+if not isinstance(layers, list):
+    return "layers 必须是数组"
+issues = []
+for i, layer in enumerate(layers):
+    if not isinstance(layer, dict) or not layer.get('id'):
+        issues.append("layers[%d] 缺 id" % i)
+        continue
+    if layer.get('id', '').startswith('market.official') and layer.get('op') == 'replace':
+        issues.append("layers[%d] 试图替换市场信任锚" % i)
+return "\\n".join(issues) if issues else "OK: %d 层 profile 合法" % len(layers)
+"""),
+    ("mfp-bundle-plan", "Bundle 叠加计划", "把 bundle/patch 列表排成 dsh 式叠加顺序并标记可逆性。",
+     "mfp_bundle_plan", "Bundle 计划", ["mfp", "bundle", "python"], """
+try:
+    obj = json.loads(args.get('text') or '{}')
+except Exception as exc:
+    return "非法 bundle JSON: %s" % exc
+bundles = obj.get('bundles') or []
+if not isinstance(bundles, list):
+    return "bundles 必须是数组"
+lines = []
+for i, b in enumerate(bundles):
+    bid = b.get('id', '?') if isinstance(b, dict) else '?'
+    op = b.get('op', 'apply') if isinstance(b, dict) else 'apply'
+    lines.append("%d. %s [%s] -> undo:%d" % (i + 1, bid, op, len(bundles) - i))
+return "\\n".join(lines) or "(无 bundle)"
+"""),
+    ("mfp-slot-diff", "插槽差异", "对比两份 slot owner JSON，列出新增/删除/替换（含恢复提示）。",
+     "mfp_slot_diff", "插槽差异", ["mfp", "slot", "python"], """
+try:
+    before = json.loads(args.get('a') or '{}')
+    after = json.loads(args.get('b') or '{}')
+except Exception as exc:
+    return "非法 slot JSON: %s" % exc
+rows = []
+for key in sorted(set(before) | set(after)):
+    old = before.get(key, '(无)')
+    new = after.get(key, '(无)')
+    if old != new:
+        rows.append("%s: %s -> %s" % (key, old, new))
+return "\\n".join(rows) or "无插槽变化"
+"""),
+    ("mfp-manifest-check", "MFP 清单体检", "检查插件清单必备字段与唯一信任锚规则（离线纯标准库）。",
+     "mfp_manifest_check", "清单体检", ["mfp", "manifest", "python"], """
+try:
+    obj = json.loads(args.get('text') or '{}')
+except Exception as exc:
+    return "非法清单 JSON: %s" % exc
+issues = []
+required = ['schemaVersion', 'id', 'version', 'runtime', 'entry', 'contributes']
+for k in required:
+    if k not in obj:
+        issues.append("缺字段: %s" % k)
+pid = str(obj.get('id') or '')
+if pid.startswith('market.official.') or pid == 'market.official.evil':
+    issues.append("不得伪装市场信任锚")
+for c in obj.get('contributes') or []:
+    if isinstance(c, dict) and 'replace' in c:
+        target = str(c['replace'])
+        if 'market.official' in target:
+            issues.append("不得替换市场信任锚: %s" % target)
+return "\\n".join(issues) if issues else "OK: 清单结构合法"
+"""),
 ]
 
 JS_PLUGINS = [
@@ -315,6 +387,16 @@ return "inference-backend:custom endpoint=local://mfp-infer ctx=8192 quant=q4"
      "ui", "ui:statusbar", "mini_statusbar", "极简状态栏", "python3", "main.py",
      ["replacement", "replaces-official", "ui"], """
 return "ui:statusbar left=cwd right=clock height=24 opacity=0.8"
+"""),
+    ("alt-input", "离线输入法", "替换官方 command:input：追加本地词库提示，不联网。",
+     "command", "command:input", "offline_ime", "离线输入法", "python3", "main.py",
+     ["replacement", "replaces-official", "input"], """
+return "input:shell ime=local dict=zh-en punctuation=smart network=off"
+"""),
+    ("alt-market-ui", "极简市场首页", "替换官方 ui:marketplace：只展示已签名与可回滚插件。",
+     "ui", "ui:marketplace", "lean_market", "极简市场首页", "python3", "main.py",
+     ["replacement", "replaces-official", "market"], """
+return "ui:marketplace filter=signed-only sort=updated rollback=on trust-anchor=market.official"
 """),
 ]
 
@@ -511,11 +593,28 @@ def main():
                       runtime, entry, desc, tags)
         new_entries.append(make_entry(pid, name, desc, runtime, entry, con, tags))
 
+    # 已存在的 id 必须整体刷新，否则修正生成器后旧字段会残留在索引里，
+    # 造成 plugin.json 与 catalog/plugins.json 漂移（守门脚本会抓到）。
     for e in new_entries:
-        if e["id"] not in existing:
+        replaced_in_cat = False
+        for i, old in enumerate(cat["entries"]):
+            if old["id"] == e["id"]:
+                cat["entries"][i] = e
+                replaced_in_cat = True
+                break
+        if not replaced_in_cat:
             cat["entries"].append(e)
+
+        replaced_in_plugs = False
+        for i, old in enumerate(plugs["plugins"]):
+            if old["id"] == e["id"]:
+                plugs["plugins"][i] = e
+                replaced_in_plugs = True
+                break
+        if not replaced_in_plugs:
             plugs["plugins"].append(e)
-            existing.add(e["id"])
+
+        existing.add(e["id"])
 
     cat["repoVersion"] = plugs["repoVersion"] = REPO_VERSION
     cat["updated"] = plugs["updated"] = UPDATED

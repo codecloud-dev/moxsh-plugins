@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "alt-market-ui",
+  "name": "极简市场首页",
+  "version": "1.0.0",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "type": "plugin",
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "ui",
+      "name": "lean_market",
+      "title": "极简市场首页",
+      "replace": "ui:marketplace",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "description": "替换官方 ui:marketplace：只展示已签名与可回滚插件。",
+  "author": "codecloud-dev",
+  "tags": [
+    "replacement",
+    "replaces-official",
+    "market"
+  ]
+}

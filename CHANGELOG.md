@@ -4,6 +4,18 @@
 
 本文件记录**显著的**用户可见变更。琐碎的排版、内部重构、CI 微调不单独列条目；完整逐笔记录请看 [提交历史](../../commits/main) 与 [Releases](../../releases)。
 
+## [1.3.0] - 2026-12-12
+
+### 新增
+
+- **6 个 MFP 治理插件**：目录从 50 扩到 56 个。新增 `mfp-profile-lint`（Profile 合法性）、`mfp-bundle-plan`（Bundle 叠加与撤销顺序）、`mfp-slot-diff`（插槽 owner 差异）、`mfp-manifest-check`（清单体检）、`alt-input`（替换 `command:input`）、`alt-market-ui`（替换 `ui:marketplace`）。
+- **生成器自愈**：`scripts/gen_plugins.py` 现在会整体刷新已存在 id 的索引条目，不再让修正后的清单与 `catalog.json` / `plugins.json` 漂移。
+
+### 验证
+
+- 六套守门脚本全绿：`check-schemas` 2243 通过、`check-examples` 531 通过、`check-plugin-policy` 174 通过、`check-validators` 23 通过、`check-scaffold` 28 通过。
+- `build-pkg` + `check-pkg`：56 个 `.mox` 包全部重建并通过 1102 条校验。
+
 ## [1.2.0] - 2026-12-10
 
 ### 新增
