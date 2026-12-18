@@ -4,6 +4,17 @@
 
 本文件记录**显著的**用户可见变更。琐碎的排版、内部重构、CI 微调不单独列条目；完整逐笔记录请看 [提交历史](../../commits/main) 与 [Releases](../../releases)。
 
+## [1.4.0] - 2026-12-18
+
+### 新增
+
+- **4 个自研 MFP v1 插件**：目录从 56 扩到 60 个，新增 `json-flatten`（Python 嵌套 JSON 扁平化）、`semver-gate`（Python 严格 semver 闸门）、`mfp-slot-audit`（Node 插槽可替换性审计）、`sys-info-lite`（纯 POSIX sh 系统信息）。四者均通过真实子进程 NDJSON 握手、ping、tool/call、shutdown 实测。
+- 四份插件均标记为 `mox-labs` 而非 `official`：按 dsh 模型，只有 `market.official` 是不可替换信任锚，其余官方自研能力默认可替换，禁用后由 UndoStack 逆序回滚。
+
+### 验证
+
+- 五套守门全绿：`check-schemas` 2399 通过、`check-plugin-policy` 182 通过、`check-validators` 23 通过、`check-examples` 569 通过、`build-pkg` 60 个 `.mox` 包全部重建。
+
 ## [1.3.0] - 2026-12-12
 
 ### 新增

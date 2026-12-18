@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2.0",
+  "id": "sys-info-lite",
+  "name": "轻量系统信息",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "sh",
+  "entry": "main.sh",
+  "contributes": [
+    {
+      "type": "command",
+      "name": "sys_info_lite",
+      "title": "轻量系统信息",
+      "schema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "纯 POSIX sh 的 MFP v1 插件，输出内核与 UTC 时间，证明零依赖 Shell 插件可现装现跑。",
+  "tags": ["utility", "shell", "mox-labs"]
+}

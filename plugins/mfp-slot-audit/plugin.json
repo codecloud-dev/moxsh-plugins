@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2.0",
+  "id": "mfp-slot-audit",
+  "name": "MFP 插槽审计",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "node",
+  "entry": "main.js",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "mfp_slot_audit",
+      "title": "MFP 插槽审计",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "审计 MFP 插槽：只允许 market.official 作为不可替换信任锚，其余官方默认能力均可替换。",
+  "tags": [
+    "mfp",
+    "audit",
+    "node",
+    "mox-labs"
+  ]
+}

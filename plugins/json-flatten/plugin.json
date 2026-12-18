@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "2.0",
+  "id": "json-flatten",
+  "name": "JSON 扁平化",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "json_flatten",
+      "title": "JSON 扁平化",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "separator": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "把嵌套 JSON 压成点号键路径，便于 diff、检索与表格化，零三方依赖。",
+  "tags": [
+    "utility",
+    "json",
+    "python",
+    "mox-labs"
+  ]
+}

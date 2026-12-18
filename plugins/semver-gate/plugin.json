@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "2.0",
+  "id": "semver-gate",
+  "name": "语义版本闸门",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "semver_gate",
+      "title": "语义版本闸门",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "candidate": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "严格比较语义化版本并给出安装/回滚裁决，供插件与运行时升级闸门复用。",
+  "tags": [
+    "utility",
+    "semver",
+    "policy",
+    "mox-labs"
+  ]
+}
