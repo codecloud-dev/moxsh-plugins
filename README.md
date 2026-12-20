@@ -9,7 +9,7 @@
   <a href="https://github.com/codecloud-dev/moxsh-plugins"><img src="https://img.shields.io/badge/MoX_Series-%E6%8F%92%E4%BB%B6%E5%95%86%E5%BA%97-8a7bff?style=for-the-badge&logo=github&logoColor=white" alt="MoX Series: 插件商店"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/JSON-Schema_%E6%A0%A1%E9%AA%8C-14181A?style=for-the-badge&logo=json&logoColor=000000" alt="JSON: Schema 校验"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/registry-%E5%AE%98%E6%96%B9_%2F_%E7%A4%BE%E5%8C%BA-14181A?style=for-the-badge&logo=npm&logoColor=CB3837" alt="registry: 官方 / 社区"></a>
-  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.3.0-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.1.0"></a>
+  <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/version-1.4.0.0100-14181A?style=for-the-badge&logo=github&logoColor=37d5d3" alt="version: 1.4.0.0100"></a>
   <a href="https://github.com/codecloud-dev/moxsh-plugins/blob/main/README.md"><img src="https://img.shields.io/badge/docs-%E4%B8%AD_%2F_EN-14181A?style=for-the-badge&logo=gitbook&logoColor=2088FF" alt="docs: 中 / EN"></a>
 </p>
 
@@ -25,7 +25,7 @@
 
 <p align="center"><a href="README.md">中文</a> · <a href="README.en.md">English</a></p>
 
-> **仓库版本：1.3.0** · 官方与社区插件的索引与清单仓库。moxsh App 的插件商店从这里读取目录，按 id 下载 `.mox` 包安装。
+> **仓库版本：1.4.0.0100**（在 1.4.0 后追加第四段 4 位小数，大改仓记 `.0100`）· 官方与社区插件的索引与清单仓库。moxsh App 的插件商店从这里读取目录，按 id 下载 `.mox` 包安装。
 
 moxsh · 让手机上的 Linux 像 iOS 一样顺滑。
 
@@ -64,6 +64,7 @@ moxsh · 让手机上的 Linux 像 iOS 一样顺滑。
 - [🧩 提交你的插件](#提交你的插件)
 - [🗺️ 进度表 / 路线图](#进度表-路线图)
 - [🔹 当前状态](#当前状态)
+- [🔐 信任链与签名状态](#信任链与签名状态)
 
 </details>
 
@@ -226,6 +227,27 @@ ajv compile -s schema/catalog.schema.json && ajv validate -s schema/catalog.sche
 `catalog.json` 里两条 entry 仍标 `packageStatus: "planned"`、`sizeBytes: 0`：CI 能产出并校验包体，但目录侧的 ed25519 签名信任链与发布流程尚未接入，不能把「构建成功」写成「已可安装」。App 点安装仍提示「包源未配置」，属预期表现。
 
 Schema 侧已把 `integrity`（`checksum` + `signature`）与 `signingKeyId` 补齐并对齐 `moxsh-suite` 的非对称签名规格，但**这只是契约先行**：终端侧 `StoreRepository` 仍在使用共享密钥 HMAC-SHA256，尚未迁移到 `ed25519` / `keyId` 轮换，也没有校验 `timestamp` 过期/撤销。这是已知差距，不是设计选择；详见 `moxsh-terminal/SECURITY.md`。
+
+---
+
+## 🔐 信任链与签名状态
+
+> 本节明确插件体系的信任根与签名能力的**真实状态**（已落地 / 规划中如实标注），
+> 完整规范见 [`docs/mcp-bridge.md`](docs/mcp-bridge.md) 与 [`docs/plugin-fabric-protocol.md`](docs/plugin-fabric-protocol.md)。
+
+- **唯一不可替换信任锚 = `market.official`**：它是内核引导层的安全根，是所有其他插件的来源与校验基准。任何覆盖/替换/卸载它的请求一律 `ERR_RESERVED_SLOT`。除此之外**一切皆可替换**，包括官方自研能力（以 `mox-labs` 身份注册进同一插槽表，禁用后由撤销栈恢复），这正是 dsh 式「一切皆插件」。
+- **签名算法 = ed25519 + keyId（规划中）**：目标是用 ed25519 私钥对清单签名，写入 `integrity.signature` 与 `signingKeyId`；宿主用内置信任锚提供的公钥按 `keyId` 验签，失败即拒绝安装、不降级。
+- **keyId 轮换与撤销（规划中）**：公钥集合随版本演进，旧 keyId 仅用于验签历史版本；`revokedVersions` 命中或 keyId 被撤销时拒绝安装/回滚；签名时间戳过期需重新签发。
+
+| 能力 | 状态 |
+| --- | --- |
+| `.mox` 包格式 + HMAC 自测签名（公开示例密钥） | ✅ 已落地（**非信任链**） |
+| `integrity` / `signingKeyId` 字段契约对齐 suite spec | ✅ 已落地（契约先行） |
+| 禁止回滚（`minVersion` / `revokedVersions`）守门 | ✅ 已落地 |
+| ed25519 + keyId 非对称验签 | ⏳ 规划中（终端未迁移） |
+| keyId 轮换 / 撤销 / 时间戳校验 | ⏳ 规划中 |
+
+> 因此新增插件（含自研 `mox.mcp-bridge`）在签名链落地前一律 `packageStatus: "planned"` / `sizeBytes: 0`，不伪造可安装状态。
 
 ---
 

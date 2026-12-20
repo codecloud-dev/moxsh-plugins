@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "2.0",
+  "id": "mox.mcp-bridge",
+  "name": "MCP 工具桥接",
+  "version": "1.0.0",
+  "type": "plugin",
+  "minVersion": "1.0.0",
+  "revokedVersions": [],
+  "runtime": "python3",
+  "entry": "main.py",
+  "contributes": [
+    {
+      "type": "tool",
+      "name": "mcp_bridge",
+      "title": "MCP 工具桥接",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["describe", "list", "call"]
+          },
+          "server": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "spec": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "replaceable": true,
+  "permissions": [],
+  "minPluginApi": "1.0",
+  "author": "codecloud-dev",
+  "description": "把 MCP (Model Context Protocol) 工具桥接成 MFP tool 插槽：支持 MCP→MFP 映射、工具枚举与 stdio 调用；纯标准库、零依赖。",
+  "tags": ["mcp", "bridge", "ai", "python", "mox-labs"]
+}

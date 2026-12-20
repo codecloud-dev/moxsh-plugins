@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
-  "repoVersion": "1.4.0",
-  "updated": "2026-12-18",
+  "repoVersion": "1.4.0.0100",
+  "updated": "2026-12-20",
   "entries": [
     {
       "id": "hello-mox",
@@ -2374,7 +2374,12 @@
       "price": 0.0,
       "purchased": false,
       "sizeBytes": 0,
-      "tags": ["utility", "json", "python", "mox-labs"],
+      "tags": [
+        "utility",
+        "json",
+        "python",
+        "mox-labs"
+      ],
       "repository": "codecloud-dev/moxsh-plugins",
       "path": "plugins/json-flatten",
       "packageStatus": "planned",
@@ -2388,8 +2393,12 @@
           "schema": {
             "type": "object",
             "properties": {
-              "text": { "type": "string" },
-              "separator": { "type": "string" }
+              "text": {
+                "type": "string"
+              },
+              "separator": {
+                "type": "string"
+              }
             }
           }
         }
@@ -2411,7 +2420,12 @@
       "price": 0.0,
       "purchased": false,
       "sizeBytes": 0,
-      "tags": ["utility", "semver", "policy", "mox-labs"],
+      "tags": [
+        "utility",
+        "semver",
+        "policy",
+        "mox-labs"
+      ],
       "repository": "codecloud-dev/moxsh-plugins",
       "path": "plugins/semver-gate",
       "packageStatus": "planned",
@@ -2425,8 +2439,12 @@
           "schema": {
             "type": "object",
             "properties": {
-              "candidate": { "type": "string" },
-              "minimum": { "type": "string" }
+              "candidate": {
+                "type": "string"
+              },
+              "minimum": {
+                "type": "string"
+              }
             }
           }
         }
@@ -2448,7 +2466,12 @@
       "price": 0.0,
       "purchased": false,
       "sizeBytes": 0,
-      "tags": ["mfp", "audit", "node", "mox-labs"],
+      "tags": [
+        "mfp",
+        "audit",
+        "node",
+        "mox-labs"
+      ],
       "repository": "codecloud-dev/moxsh-plugins",
       "path": "plugins/mfp-slot-audit",
       "packageStatus": "planned",
@@ -2461,7 +2484,11 @@
           "title": "MFP 插槽审计",
           "schema": {
             "type": "object",
-            "properties": { "text": { "type": "string" } }
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
           }
         }
       ],
@@ -2482,7 +2509,11 @@
       "price": 0.0,
       "purchased": false,
       "sizeBytes": 0,
-      "tags": ["utility", "shell", "mox-labs"],
+      "tags": [
+        "utility",
+        "shell",
+        "mox-labs"
+      ],
       "repository": "codecloud-dev/moxsh-plugins",
       "path": "plugins/sys-info-lite",
       "packageStatus": "planned",
@@ -2493,7 +2524,71 @@
           "type": "command",
           "name": "sys_info_lite",
           "title": "轻量系统信息",
-          "schema": { "type": "object", "properties": {} }
+          "schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "replaceable": true,
+      "minPluginApi": "1.0"
+    },
+    {
+      "id": "mox.mcp-bridge",
+      "name": "MCP 工具桥接",
+      "version": "1.0.0",
+      "minVersion": "1.0.0",
+      "revokedVersions": [],
+      "author": "codecloud-dev",
+      "description": "把 MCP (Model Context Protocol) 工具桥接成 MFP tool 插槽：支持 MCP→MFP 映射、工具枚举与 stdio 调用；纯标准库、零依赖。",
+      "type": "plugin",
+      "minAppVersion": "0.7.0",
+      "permissions": [],
+      "price": 0.0,
+      "purchased": false,
+      "sizeBytes": 0,
+      "tags": [
+        "mcp",
+        "bridge",
+        "ai",
+        "python",
+        "mox-labs"
+      ],
+      "repository": "codecloud-dev/moxsh-plugins",
+      "path": "plugins/mox.mcp-bridge",
+      "packageStatus": "planned",
+      "runtime": "python3",
+      "entry": "main.py",
+      "contributes": [
+        {
+          "type": "tool",
+          "name": "mcp_bridge",
+          "title": "MCP 工具桥接",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "describe",
+                  "list",
+                  "call"
+                ]
+              },
+              "server": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "spec": {
+                "type": "object"
+              }
+            }
+          }
         }
       ],
       "replaceable": true,

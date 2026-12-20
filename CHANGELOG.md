@@ -4,6 +4,24 @@
 
 本文件记录**显著的**用户可见变更。琐碎的排版、内部重构、CI 微调不单独列条目；完整逐笔记录请看 [提交历史](../../commits/main) 与 [Releases](../../releases)。
 
+## [1.4.0.0100] - 2026-12-20
+
+> 版本规则：在 1.4.0 后追加第四段 4 位小数；本仓为大改仓，记 `.0100`。历史版本不回退。
+
+### 新增
+
+- **MCP 桥接规范文档** `docs/mcp-bridge.md`：给出 MCP ↔ MFP 协议映射（initialize / tools/list / tools/call / notifications）、信任边界（仅 `market.official` 是不可替换信任锚）、ed25519 + keyId 签名校验流程，以及 Python / Node / Shell 三种语言无关的桥接实现骨架。
+- **自研插件 `mox.mcp-bridge`**：把 MCP 工具声明映射为 MFP `tool` 插槽，提供 `describe` / `list` / `call` 三个动作，支持从宿主 `initialize` 注入的 MCP server 清单枚举与调用工具；纯标准库、零依赖、可替换（`mox-labs` 非 official），sign 链未落地前 `packageStatus: planned` / `sizeBytes: 0`。
+- **信任锚说明**：README 新增「信任链与签名状态」小节，明确 `market.official` 是唯一不可替换信任锚、ed25519 + keyId 非对称签名与 keyId 轮换/撤销的规划状态（已落地 / 规划中如实标注）。
+
+### 变更
+
+- 仓库版本由 `1.4.0` 扩展为 `1.4.0.0100`：`catalog.json` / `plugins.json` 的 `repoVersion` 与 README 徽章同步；生成器 `scripts/gen_plugins.py` 的 `REPO_VERSION` / `UPDATED` 常量同步，避免将来重跑把版本回退到 1.3.0。
+
+### 验证
+
+- 六套守门脚本全绿：`check-schemas` 2399+ 通过、`check-plugin-policy` 182+ 通过、`check-validators` 23 通过、`check-examples` 570+ 通过、`check-scaffold` 28 通过、`build-pkg` + `check-pkg` 全部通过。
+
 ## [1.4.0] - 2026-12-18
 
 ### 新增

@@ -16,8 +16,8 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_VERSION = "1.3.0"
-UPDATED = "2026-12-12"
+REPO_VERSION = "1.4.0.0100"
+UPDATED = "2026-12-20"
 AUTHOR = "codecloud-dev"
 REPOSITORY = "codecloud-dev/moxsh-plugins"
 MIN_APP = "0.7.0"
